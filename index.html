@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ahmed Sékou Touré — Table des textes</title>
+<meta name="description" content="Table des textes d'Ahmed Sékou Touré : pour chaque texte, le tome, les pages et qui parle. Un travail de L'Atelier Solidaire, Conakry.">
+<style>
+:root{--fond:#f6f1e7;--carte:#fffdf8;--encre:#1d1b16;--doux:#6a6456;--trait:#ddd4c1;--vert:#0b6b3a;--rouge:#b3261e;--or:#b8860b;--st:#0b6b3a;--autre:#7a4b00;--ns:#5b5b5b;--doc:#27507a}
+@media (prefers-color-scheme:dark){:root{--fond:#15140f;--carte:#1e1c16;--encre:#efe9da;--doux:#a79f8c;--trait:#38342a;--vert:#58c08a;--st:#58c08a;--autre:#e0a95a;--ns:#b5b5b5;--doc:#8cb8e6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.drapeau{height:5px;background:linear-gradient(90deg,var(--rouge) 0 33.3%,#f2c200 33.3% 66.6%,#0b6b3a 66.6%)}
+main{max-width:860px;margin:auto;padding:0 16px 60px}
+header{padding:34px 0 18px}
+h1{font:700 clamp(26px,5vw,38px)/1.15 Georgia,"Times New Roman",serif;margin:0 0 8px;text-wrap:balance}
+header p{margin:0;color:var(--doux);max-width:60ch}
+h2{font:700 20px/1.2 Georgia,serif;margin:38px 0 10px}
+.outils{position:sticky;top:0;background:var(--fond);padding:12px 0 10px;border-bottom:1px solid var(--trait);z-index:2}
+input[type=search],select{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--trait);border-radius:8px;background:var(--carte);color:var(--encre)}
+.ligne{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.ligne select{flex:1 1 220px;width:auto;min-width:0;max-width:100%}
+.puce{font:inherit;font-size:14px;padding:6px 11px;border:1px solid var(--trait);border-radius:999px;background:var(--carte);color:var(--encre);cursor:pointer}
+.puce[aria-pressed=true]{background:var(--encre);color:var(--fond);border-color:var(--encre)}
+#compte{color:var(--doux);font-size:14px;margin:10px 0 4px}
+ul{list-style:none;margin:0;padding:0}
+li.t{padding:11px 0;border-bottom:1px solid var(--trait)}
+.titre{font-weight:600;font-size:15px;letter-spacing:.01em;overflow-wrap:anywhere}
+.meta{font-size:14px;color:var(--doux);margin-top:2px}
+.qui{font-size:13px;font-weight:600}
+.st{color:var(--st)}.autre{color:var(--autre)}.ns{color:var(--ns)}.doc{color:var(--doc)}
+button.plus{margin:16px 0;font:inherit;padding:10px 16px;border-radius:8px;border:1px solid var(--trait);background:var(--carte);color:var(--encre);cursor:pointer}
+a{color:var(--vert)}
+.note{background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:14px 16px;font-size:15px}
+.note p{margin:0 0 8px}.note p:last-child{margin:0}
+footer{color:var(--doux);font-size:14px;margin-top:40px}
+:focus-visible{outline:2px solid var(--vert);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="drapeau"></div>
+<main>
+<header>
+<h1>Ahmed Sékou Touré<br>Table des textes</h1>
+<p>Pour chaque texte de ses livres : le tome, les pages, et qui parle. Cherche un sujet, un titre ou un nom.</p>
+</header>
+
+<div class="outils">
+<input type="search" id="q" placeholder="Chercher : école, plan, Sénégal, jeunesse…" aria-label="Chercher dans les titres" autocomplete="off">
+<div class="ligne">
+<select id="tome" aria-label="Choisir un tome"><option value="">Tous les livres</option></select>
+</div>
+<div class="ligne" id="puces" role="group" aria-label="Qui parle"></div>
+</div>
+<div id="compte" aria-live="polite">Chargement…</div>
+<ul id="liste"></ul>
+<button class="plus" id="plus" hidden>Afficher la suite</button>
+
+<h2>Discours à l'ONU</h2>
+<p>Comptes rendus officiels de l'Assemblée générale des Nations Unies, transcrits page par page.</p>
+<ul id="onu"></ul>
+
+<h2>À savoir</h2>
+<div class="note">
+<p><b>Ce que tu trouves ici :</b> les titres, les tomes, les pages et le nom de celui qui parle. Le texte des livres n'est pas reproduit.</p>
+<p><b>Qui parle :</b> les livres contiennent aussi des rapports de ministres, des lettres, des dépositions et des articles sans signature. Ils sont signalés pour ne pas être attribués à Sékou Touré par erreur.</p>
+<p><b>« Non signé » :</b> le livre ne donne pas d'auteur pour ce texte.</p>
+<p><b>Ce qui manque :</b> tous les tomes ne sont pas encore numérisés, et quelques pages sont absentes. La table grandit avec le travail des bénévoles.</p>
+</div>
+<footer>Un travail de L'Atelier Solidaire, Conakry, Guinée. Table établie à partir de la série publiée chez L'Harmattan.</footer>
+</main>
+<script>
+const G={st:"Sékou Touré",autre:"Autre orateur",ns:"Non signé",doc:"Document"};
+const sa=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const beau=s=>s;
+let D=null,vu=60,filtre="";
+const $=id=>document.getElementById(id);
+function pages(a,b){return !a?"pages non numérotées":a===b?"p. "+a:"p. "+a+"-"+b}
+function rendu(){
+  const mots=sa($("q").value).split(/\s+/).filter(Boolean),t=$("tome").value;
+  const R=D.textes.filter(x=>(t===""||x[0]==t)&&(!filtre||x[4]===filtre)&&mots.every(m=>x[7].includes(m)));
+  $("compte").textContent=R.length+(R.length>1?" textes":" texte")+(mots.length||t||filtre?" trouvés":" dans la table");
+  const ul=$("liste");ul.textContent="";
+  R.slice(0,vu).forEach(x=>{const li=document.createElement("li");li.className="t";
+    const a=document.createElement("div");a.className="titre";a.textContent=beau(x[1]);
+    const b=document.createElement("div");b.className="meta";
+    const q=document.createElement("span");q.className="qui "+x[4];q.textContent=G[x[4]]+(x[5]?" : "+x[5]:"");
+    b.append(q," · "+beau(D.tomes[x[0]])+", "+pages(x[2],x[3])+(x[6]?" · "+x[6]:""));li.append(a,b);ul.append(li)});
+  $("plus").hidden=R.length<=vu;
+}
+fetch("textes.json").then(r=>r.json()).then(d=>{D=d;
+  d.textes.forEach(x=>x[7]=sa(x[1]+" "+d.tomes[x[0]]+" "+x[5]+" "+x[6]+" "+G[x[4]]));
+  d.tomes.map((n,i)=>[n,i]).sort((a,b)=>a[0].localeCompare(b[0],"fr",{numeric:true})).forEach(([n,i])=>$("tome").add(new Option(n,i)));
+  [["","Tous"],["st","Sékou Touré"],["autre","Autres orateurs"],["ns","Non signés"],["doc","Documents"]].forEach(([k,n])=>{
+    const b=document.createElement("button");b.className="puce";b.textContent=n;b.setAttribute("aria-pressed",k===""?"true":"false");
+    b.onclick=()=>{filtre=k;vu=60;document.querySelectorAll(".puce").forEach(p=>p.setAttribute("aria-pressed",p===b));rendu()};$("puces").append(b)});
+  $("q").oninput=$("tome").onchange=()=>{vu=60;rendu()};$("plus").onclick=()=>{vu+=120;rendu()};rendu();
+}).catch(()=>{$("compte").textContent="La table n'a pas pu être chargée. Recharge la page."});
+fetch("onu/liste.json").then(r=>r.json()).then(L=>L.forEach(([n,u])=>{const li=document.createElement("li");li.className="t";const a=document.createElement("a");a.href=u;a.textContent=n.replace("ONU - ","").replace("A_","A/").replace("_","/");li.append(a);$("onu").append(li)})).catch(()=>{});
+</script>
+</body>
+</html>

@@ -59,6 +59,16 @@ a{color:var(--vert)}
 .note{background:var(--carte);border:1px solid var(--trait);border-radius:10px;padding:14px 16px;font-size:15px}
 .note p{margin:0 0 8px}.note p:last-child{margin:0}
 footer{color:var(--doux);font-size:14px;margin-top:36px}
+#lecteur{position:fixed;inset:0;background:var(--fond);z-index:10;display:none;flex-direction:column}
+#lecteur.ouvert{display:flex}
+#lecteur .barre{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--trait);background:var(--carte)}
+#lecteur .barre b{flex:1 1 200px;font:600 15px/1.3 system-ui;overflow-wrap:anywhere}
+#corps{overflow-y:auto;flex:1;padding:18px 16px 60px}
+#texte{max-width:680px;margin:auto;font:var(--taille,18px)/1.65 Georgia,"Times New Roman",serif}
+#texte p{margin:0 0 .9em;white-space:pre-line}
+#texte .pg{display:block;font:600 12px/1 system-ui;color:var(--doux);margin:22px 0 10px;letter-spacing:.05em}
+#texte .sep{border:0;border-top:1px solid var(--trait);margin:28px 0}
+#texte .qui2{font:600 13px/1.4 system-ui;margin:0 0 12px}
 #info{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--encre);color:var(--fond);padding:8px 14px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
 #info.vu{opacity:1}
 :focus-visible{outline:2px solid var(--vert);outline-offset:2px}
@@ -105,7 +115,8 @@ footer{color:var(--doux);font-size:14px;margin-top:36px}
 
 <h2>À savoir</h2>
 <div class="note">
-<p><b>Ce que tu trouves ici :</b> les titres, les livres, les pages et le nom de celui qui parle. Le texte des livres n'est pas reproduit.</p>
+<p><b>Ce que tu trouves ici :</b> les titres, les livres, les pages, le nom de celui qui parle, et le texte intégral, à lire texte après texte avec « Lire le texte ». Ces livres, édités par l'Imprimerie Patrice Lumumba avec les moyens de la nation, appartiennent au patrimoine national.</p>
+<p><b>Le texte</b> est une transcription page par page des livres. Les mots illisibles ou incertains y sont signalés entre crochets.</p>
 <p><b>Qui parle :</b> les livres contiennent aussi des rapports de ministres, des lettres, des dépositions et des articles sans signature. Ils sont signalés pour ne pas être attribués à Sékou Touré par erreur.</p>
 <p><b>Les sujets et les genres</b> sont repérés automatiquement d'après les mots du titre et du texte. Un texte peut manquer dans un sujet : la recherche par mot reste le moyen le plus sûr.</p>
 <p><b>Ta sélection</b> reste sur ton appareil. Personne d'autre ne la voit.</p>
@@ -113,9 +124,17 @@ footer{color:var(--doux);font-size:14px;margin-top:36px}
 </div>
 <footer>Un travail de L'Atelier Solidaire, Conakry, Guinée.</footer>
 </main>
+<div id="lecteur" role="dialog" aria-modal="true" aria-labelledby="ltitre">
+<div class="barre"><b id="ltitre"></b>
+<button class="btn" id="moins" aria-label="Texte plus petit">A−</button><button class="btn" id="plusA" aria-label="Texte plus grand">A+</button>
+<button class="btn" id="fermer">Fermer</button></div>
+<div id="corps"><div id="texte"></div>
+<div style="max-width:680px;margin:20px auto 0;display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn" id="suite">Continuer la lecture</button></div></div>
+</div>
 <div id="info" role="status"></div>
 <script>
-const VERSION="2026-12-05";
+const VERSION="2026-12-05b";
 const G={st:"Sékou Touré",autre:"Autre orateur",ns:"Non signé",doc:"Document"},COUL={st:"var(--st)",autre:"var(--autre)",ns:"var(--ns)",doc:"var(--doc)"};
 const sa=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -153,7 +172,21 @@ function fiche(x){const f=el("div","fiche"),dl=el("dl");
   const b2=el("button","btn","Copier le lien de ce texte");b2.onclick=()=>copie(location.origin+location.pathname+"#o="+encodeURIComponent(x.k),"Lien copié");
   const b3=el("button","btn",SEL.has(x.k)?"Retirer de ma sélection":"Garder dans ma sélection");
   b3.onclick=()=>{SEL.has(x.k)?SEL.delete(x.k):SEL.add(x.k);garde();b3.textContent=SEL.has(x.k)?"Retirer de ma sélection":"Garder dans ma sélection";dire(SEL.has(x.k)?"Gardé":"Retiré");if(E.sel)rendu()};
-  a.append(b1,b2,b3);f.append(a);return f}
+  a.append(b1,b2,b3);if(x[10]){const b0=el("button","btn","Lire le texte");b0.style.cssText="background:var(--vert);color:#fff;border-color:var(--vert)";b0.onclick=()=>lire(x);a.prepend(b0)}
+  f.append(a);return f}
+let LI={i:-1,fin:-1,qui:""},TAILLE=18;try{TAILLE=+localStorage.getItem("ast-taille")||18}catch(e){}
+function blocTexte(i,txt){const x=D.textes[i],w=document.createDocumentFragment();
+  const qui=G[x[4]]+(x[5]?" — "+x[5]:"");
+  if(qui!==LI.qui){if($("texte").childElementCount)w.append(el("hr","sep"));w.append(el("div","qui2 "+x[4],"Qui parle : "+qui));LI.qui=qui}
+  txt.split(/\n(?=\[p\. )/).forEach(pg=>{const m=pg.match(/^\[p\. ([^\]]*)\]\n?/);if(m){w.append(el("span","pg","PAGE "+m[1]));pg=pg.slice(m[0].length)}
+    pg.split(/\n{2,}/).forEach(par=>{if(par.trim())w.append(el("p",null,par.trim()))})});
+  $("texte").append(w)}
+async function charge(i){const r=await fetch("lecture/"+i+".txt?v="+VERSION);if(!r.ok)throw 0;return r.text()}
+function suivant(i){const t=D.textes[i];for(let k=i+1;k<D.textes.length;k++){if(D.textes[k][0]!==t[0])return -1;if(D.textes[k][10])return k}return -1}
+async function lire(x){const i=D.textes.indexOf(x);$("texte").textContent="";$("texte").style.setProperty("--taille",TAILLE+"px");
+  $("ltitre").textContent=D.tomes[x[0]];$("lecteur").classList.add("ouvert");document.body.style.overflow="hidden";
+  try{LI={i,fin:i,qui:""};let t=await charge(i);blocTexte(i,t);let mots=t.split(/\s+/).length,k;while(mots<150&&(k=suivant(LI.fin))>=0){t=await charge(k);blocTexte(k,t);LI.fin=k;mots+=t.split(/\s+/).length}$("suite").hidden=suivant(LI.fin)<0;$("corps").scrollTop=0;$("fermer").focus()}
+  catch(e){$("texte").append(el("p",null,"Le texte n'a pas pu être chargé. Vérifie ta connexion et réessaie."))}}
 function rendu(){const[R,mots]=resultats();ecritHash();
   const actif=E.q||E.tome||E.qui||E.forme!==""||E.theme!==""||E.sel||E.tri;
   $("nb").textContent=R.length+(R.length>1?" textes":" texte")+(E.sel?" dans ta sélection":actif?" trouvés":" dans la table");
@@ -180,6 +213,11 @@ fetch("textes.json?v="+VERSION).then(r=>r.json()).then(d=>{if(!d.themes)throw 0;
   $("selbtn").onclick=()=>change("sel",!E.sel);$("plus").onclick=()=>{vu+=120;rendu()};
   $("raz").onclick=()=>{E={q:"",tome:"",qui:"",forme:"",tri:"",theme:"",sel:false,o:""};vu=60;versChamps();rendu()};
   $("hasard").onclick=()=>{const P=d.textes.filter(x=>x[4]==="st"&&x[1][0]!=="("),x=P[Math.floor(Math.random()*P.length)];E={q:"",tome:String(x[0]),qui:"",forme:"",tri:"",theme:"",sel:false,o:x.k};vu=1e4;versChamps();rendu();const o=$("ouvert");if(o)o.scrollIntoView({block:"center"})};
+  $("fermer").onclick=()=>{$("lecteur").classList.remove("ouvert");document.body.style.overflow=""};
+  addEventListener("keydown",e=>{if(e.key==="Escape"&&$("lecteur").classList.contains("ouvert"))$("fermer").click()});
+  $("suite").onclick=async()=>{const k=suivant(LI.fin);if(k<0)return;$("suite").disabled=true;try{blocTexte(k,await charge(k));LI.fin=k}catch(e){dire("Chargement impossible")}$("suite").disabled=false;$("suite").hidden=suivant(LI.fin)<0};
+  const taille=d=>{TAILLE=Math.max(14,Math.min(26,TAILLE+d));$("texte").style.setProperty("--taille",TAILLE+"px");try{localStorage.setItem("ast-taille",TAILLE)}catch(e){}};
+  $("moins").onclick=()=>taille(-2);$("plusA").onclick=()=>taille(2);
   $("partage").onclick=()=>copie(location.href,"Lien copié");
   $("toutes").onclick=()=>copie(resultats()[0].map(reference).join("\n"),"Références copiées");
   litHash();if(E.o&&!E.tome){const x=d.textes.find(y=>y.k===E.o);if(x){E.tome=String(x[0]);vu=1e4}}

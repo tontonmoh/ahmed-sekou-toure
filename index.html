@@ -115,6 +115,7 @@ footer{color:var(--doux);font-size:14px;margin-top:36px}
 </main>
 <div id="info" role="status"></div>
 <script>
+const VERSION="2026-12-05";
 const G={st:"Sékou Touré",autre:"Autre orateur",ns:"Non signé",doc:"Document"},COUL={st:"var(--st)",autre:"var(--autre)",ns:"var(--ns)",doc:"var(--doc)"};
 const sa=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
@@ -166,7 +167,7 @@ function rendu(){const[R,mots]=resultats();ecritHash();
     b.onclick=()=>{E.o=E.o===x.k?"":x.k;rendu()};ul.append(li)});
   $("plus").hidden=R.length<=vu}
 function change(k,v){E[k]=v;E.o="";vu=60;versChamps();rendu()}
-fetch("textes.json").then(r=>r.json()).then(d=>{D=d;
+fetch("textes.json?v="+VERSION).then(r=>r.json()).then(d=>{if(!d.themes)throw 0;D=d;
   d.textes.forEach(x=>{x.k=cle(x);x.r=sa(x[1]+" "+d.tomes[x[0]]+" "+x[5]+" "+x[6]+" "+G[x[4]])});
   const n={st:0,autre:0,ns:0,doc:0};d.textes.forEach(x=>n[x[4]]++);const T=d.textes.length;
   [[d.tomes.length,"livres"],[T,"textes"],[n.st,"textes de Sékou Touré"],[T-n.st,"textes d'autres voix"]].forEach(([a,b])=>{const c=el("div");c.append(el("b",null,a.toLocaleString("fr-FR")),el("span",null,b));$("chiffres").append(c)});
@@ -185,7 +186,7 @@ fetch("textes.json").then(r=>r.json()).then(d=>{D=d;
   garde();versChamps();rendu();const o=$("ouvert");if(o)o.scrollIntoView({block:"center"});
   addEventListener("hashchange",()=>{litHash();versChamps();rendu()});
 }).catch(()=>{$("nb").textContent="La table n'a pas pu être chargée. Recharge la page."});
-fetch("onu/liste.json").then(r=>r.json()).then(L=>L.forEach(([n,u])=>{const li=el("li","t"),a=el("a",null,n.replace("ONU - ","").replace("A_","A/").replace("_","/"));a.href=u;a.style.cssText="display:block;padding:11px 0";li.append(a);$("onu").append(li)})).catch(()=>{});
+fetch("onu/liste.json?v="+VERSION).then(r=>r.json()).then(L=>L.forEach(([n,u])=>{const li=el("li","t"),a=el("a",null,n.replace("ONU - ","").replace("A_","A/").replace("_","/"));a.href=u;a.style.cssText="display:block;padding:11px 0";li.append(a);$("onu").append(li)})).catch(()=>{});
 </script>
 </body>
 </html>

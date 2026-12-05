@@ -124,8 +124,8 @@ try{SEL=new Set(JSON.parse(localStorage.getItem("ast-selection")||"[]"))}catch(e
 const garde=()=>{try{localStorage.setItem("ast-selection",JSON.stringify([...SEL]))}catch(e){}$("nsel").textContent=SEL.size};
 const cle=x=>x[0]+":"+x[2]+":"+sa(x[1]).slice(0,24);
 const pages=(a,b)=>!a?"pages non numérotées":a===b?"p. "+a:"p. "+a+"-"+b;
-function reference(x){const t=D.tomes[x[0]].replace(/^Tome (\d+) — /,"t. $1, "),fin=", dans Ahmed Sékou Touré, "+t+", Paris, L'Harmattan, "+pages(x[2],x[3])+".";
-  if(x[4]==="st")return "Ahmed Sékou Touré, « "+x[1]+" », dans "+t+", Paris, L'Harmattan, "+pages(x[2],x[3])+".";
+function reference(x){const t=D.tomes[x[0]].replace(/^Tome (\d+) — /,"t. $1, "),fin=", dans Ahmed Sékou Touré, "+t+", Conakry, Imprimerie Patrice Lumumba, "+pages(x[2],x[3])+".";
+  if(x[4]==="st")return "Ahmed Sékou Touré, « "+x[1]+" », dans "+t+", Conakry, Imprimerie Patrice Lumumba, "+pages(x[2],x[3])+".";
   if(x[4]==="autre")return (x[5]||"Autre orateur")+", « "+x[1]+" »"+fin;
   return "« "+x[1]+" » ("+(x[4]==="doc"?"document":"texte non signé")+(x[5]?" : "+x[5]:"")+")"+fin}
 function dire(m){const i=$("info");i.textContent=m;i.classList.add("vu");clearTimeout(dire.t);dire.t=setTimeout(()=>i.classList.remove("vu"),1800)}

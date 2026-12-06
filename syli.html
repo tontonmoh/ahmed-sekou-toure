@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Syli — Ahmed Sékou Touré</title>
+<meta name="description" content="Pose une question à Syli sur les écrits d'Ahmed Sékou Touré : réponse courte, avec le tome et la page.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="commun.css?v=2026-12-06c">
+<style>
+.tete-sy{background:var(--nuit);color:#F4F6F3}
+.tete-in{max-width:760px;margin:auto;padding:32px 16px 24px}
+.tete-sy h1{font:800 clamp(56px,13vw,112px)/.86 "Archivo",sans-serif;font-stretch:62%;margin:0 0 12px}
+.tete-sy p{font-size:clamp(17px,2.4vw,20px);color:#D9E4DE;margin:0;max-width:44ch}
+main{max-width:760px;margin:auto;padding:20px 16px 150px}
+.idees{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.idee{font:600 14px/1.2 "Archivo",sans-serif;font-stretch:90%;padding:10px 13px;border-radius:999px;border:1px solid var(--trait);background:var(--carte);color:var(--encre);cursor:pointer;text-align:left}
+.idee:hover{border-color:var(--st)}
+#fil{display:flex;flex-direction:column;gap:14px}
+.bulle{max-width:92%;padding:12px 15px;border-radius:16px;white-space:pre-wrap;line-height:1.5}
+.moi{align-self:flex-end;background:var(--nuit);color:#F4F6F3;border-bottom-right-radius:4px}
+.lui{align-self:flex-start;background:var(--carte);border:1px solid var(--trait);border-bottom-left-radius:4px;font:400 17px/1.6 "Literata",Georgia,serif}
+.lui.attente{color:var(--doux);font-family:"Archivo",sans-serif;font-size:15px}
+.sources{align-self:flex-start;max-width:92%;font-size:13px;color:var(--doux);margin-top:-6px;padding-left:4px}
+.sources summary{cursor:pointer;font-weight:600}
+.sources ul{margin:6px 0 0;padding-left:18px}
+.saisie{position:fixed;left:0;right:0;bottom:0;background:var(--papier);border-top:1px solid var(--trait);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.saisie form{max-width:760px;margin:auto;display:flex;gap:8px;background:var(--carte);border:1px solid var(--trait);border-radius:999px;padding:5px 5px 5px 18px}
+.saisie input{flex:1;min-width:0;border:0;background:transparent;font:400 17px "Archivo",sans-serif;color:var(--encre);outline:none}
+.saisie button{font:700 16px/1 "Archivo",sans-serif;background:var(--jaune);color:#18241F;border:0;border-radius:999px;padding:12px 18px;cursor:pointer}
+.saisie button:disabled{opacity:.5;cursor:default}
+.saisie small{display:block;max-width:760px;margin:6px auto 0;color:var(--doux);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<nav class="menu" aria-label="Menu principal"><div class="menu-in"><a class="marque" href="./">Ahmed Sékou Touré</a>
+<ul><li><a class="it" href="./">Bibliothèque</a></li><li><a class="it" href="syli.html" aria-current="page">Syli</a></li><li><a class="it" href="biographie.html">Biographie</a></li><li><a class="it" href="mediatheque.html">Médiathèque</a></li><li><a class="it" href="apropos.html">À propos</a></li></ul></div></nav>
+
+<header class="tete-sy"><div class="tete-in">
+<h1>Syli</h1>
+<p>Pose une question sur les écrits d'Ahmed Sékou Touré. Syli répond court, avec le tome et la page.</p>
+</div></header>
+
+<main>
+<div class="idees" id="idees">
+<button class="idee">Que dit-il de l'école ?</button>
+<button class="idee">Pourquoi la Guinée a voté non en 1958 ?</button>
+<button class="idee">Quelle place pour les femmes ?</button>
+<button class="idee">C'est quoi l'unité africaine pour lui ?</button>
+</div>
+<div id="fil" aria-live="polite"></div>
+</main>
+
+<div class="saisie">
+<form id="f"><label for="q" class="sr" style="position:absolute;left:-9999px">Ta question</label><input id="q" placeholder="Ta question à Syli" autocomplete="off" maxlength="600"><button id="go">Envoyer</button></form>
+<small>Syli peut se tromper. Vérifie toujours le passage dans la Bibliothèque.</small>
+</div>
+<script>
+const fil=document.getElementById("fil"),q=document.getElementById("q"),go=document.getElementById("go");
+const histoire=[];
+function bulle(cl,t){const d=document.createElement("div");d.className="bulle "+cl;d.textContent=t;fil.append(d);d.scrollIntoView({block:"end",behavior:"smooth"});return d}
+function sources(refs){if(!refs||!refs.length)return;const d=document.createElement("details");d.className="sources";const s=document.createElement("summary");s.textContent="Passages lus par Syli ("+refs.length+")";const ul=document.createElement("ul");
+ refs.forEach(r=>{const li=document.createElement("li");li.textContent=r.ref+(r.orateur&&!/^(Ahmed )?Sékou Touré$/.test(r.orateur)?" — "+r.orateur:"");ul.append(li)});d.append(s,ul);fil.append(d)}
+async function demande(t){t=t.trim();if(!t||go.disabled)return;document.getElementById("idees").hidden=true;q.value="";bulle("moi",t);
+ const w=bulle("lui attente","Syli cherche dans les textes…");go.disabled=true;
+ try{const r=await fetch("/api/syli",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({q:t,h:histoire.slice(-3)})});
+  if(r.status===429){w.textContent="Trop de questions d'un coup. Attends une minute et réessaie.";return}
+  const d=await r.json();w.className="bulle lui";w.textContent=d.r||d.erreur||"Pas de réponse.";sources(d.refs);if(d.r)histoire.push({q:t,r:d.r})}
+ catch(e){w.textContent="Syli n'est pas joignable pour le moment. Réessaie plus tard."}
+ finally{go.disabled=false;q.focus()}}
+document.getElementById("f").onsubmit=e=>{e.preventDefault();demande(q.value)};
+document.querySelectorAll(".idee").forEach(b=>b.onclick=()=>demande(b.textContent));
+</script>
+</body>
+</html>

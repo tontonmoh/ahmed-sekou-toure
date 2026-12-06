@@ -1,0 +1,138 @@
+// Syli IA sur le site : même logique que app/syli_app.py (recherche BM25, réponse, contrôle des citations et des pages).
+// Données : netlify/syli/data.json, fabriquée par fabrique_syli_web.py à partir de l'index de Syli.
+// La clé est lue dans la variable d'environnement ANTHROPIC_API_KEY (jamais dans le code).
+import type { Config, Context } from "@netlify/functions"
+import { getStore } from "@netlify/blobs"
+import data from "../syli/data.json"
+
+const MODELE = Netlify.env.get("SYLI_MODELE") || "claude-haiku-5-5"
+const MAX_PAR_JOUR = Number(Netlify.env.get("SYLI_MAX_PAR_JOUR") || "500")
+
+type P = { c: string; t: string; d: number; f: number; ti?: string; a: string; x: string; pd?: number; pf?: number; inc?: number; lac?: number; en?: number; dt?: string }
+
+// ---------- mots ----------
+const VIDES = new Set("le la les de des du un une et en à au aux que qui dans pour par sur ce ces se sa son ses est sont a ont il elle nous vous ils ne pas plus ou où d l qu n s c y on comme avec mais leur leurs cette tout tous toute toutes être avoir fait faire dit quoi quel quelle pourquoi comment selon sekou toure".split(" "))
+const sansAccent = (t: string) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+const mots = (t: string) => (sansAccent(t).match(/[a-z]{2,}/g) || []).filter(m => !VIDES.has(m)).map(m => m.slice(0, 7))
+
+// ---------- index (construit une fois par instance) ----------
+let IX: { P: P[]; inv: Map<string, [number, number][]>; L: number[]; N: number; moy: number } | null = null
+function index() {
+  if (IX) return IX
+  const P = (data as any).P as P[]
+  const inv = new Map<string, [number, number][]>(); const L: number[] = []
+  P.forEach((p, i) => {
+    const c = new Map<string, number>()
+    for (const m of mots((p.ti || "") + " " + p.x)) c.set(m, (c.get(m) || 0) + 1)
+    let n = 0; for (const [m, k] of c) { n += k; let l = inv.get(m); if (!l) inv.set(m, l = []); l.push([i, k]) }
+    L.push(n || 1)
+  })
+  IX = { P, inv, L, N: P.length, moy: L.reduce((a, b) => a + b, 0) / P.length }
+  return IX
+}
+function meilleurs(q: string, cles: string) {
+  const ix = index(); const poids = new Map<string, number>()
+  for (const m of mots(q)) poids.set(m, 1)
+  for (const m of mots(cles)) if (!poids.has(m)) poids.set(m, 0.6)
+  const s = new Map<number, number>()
+  for (const [m, w] of poids) {
+    const post = ix.inv.get(m); if (!post) continue
+    const idf = Math.log(1 + (ix.N - post.length + .5) / (post.length + .5)) * w
+    for (const [i, n] of post) s.set(i, (s.get(i) || 0) + idf * n * 2.2 / (n + 1.2 * (.25 + .75 * ix.L[i] / ix.moy)))
+  }
+  return [...s.entries()].sort((a, b) => b[1] - a[1]).slice(0, 7).map(([i]) => ix.P[i])
+}
+const ref = (p: P) => p.c === "onu" ? `${p.t}, par. ${p.pd}-${p.pf}` : `${p.t}, ${p.d === p.f ? "p. " + p.d : "p. " + p.d + "-" + p.f}`
+function bloc(i: number, p: P) {
+  const d: string[] = []
+  if (p.inc) d.push("incertain"); if (p.lac) d.push("lacune"); if (p.en) d.push("texte en anglais : à résumer, pas à citer"); if (p.dt) d.push("date : " + p.dt)
+  return `[P${i}] ${p.c === "onu" ? "ONU" : "TOMES"} | ${ref(p)} | orateur : ${p.a}${p.ti ? " | titre : " + p.ti : ""}${d.length ? " | " + d.join(" ; ") : ""}\n${p.x}`
+}
+
+// ---------- modèle ----------
+async function appel(systeme: string, messages: any[], max_tokens = 900): Promise<string> {
+  const cle = Netlify.env.get("ANTHROPIC_API_KEY"); if (!cle) throw new Error("clé absente")
+  let sansReflexion = true
+  for (let essai = 0; essai < 3; essai++) {
+    const corps: any = { model: MODELE, max_tokens: sansReflexion ? max_tokens : max_tokens + 3000, system: [{ type: "text", text: systeme, cache_control: { type: "ephemeral" } }], messages }
+    if (sansReflexion) corps.thinking = { type: "disabled" }
+    const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": cle, "anthropic-version": "2023-06-01", "content-type": "application/json" }, body: JSON.stringify(corps) })
+    const d: any = await r.json()
+    if (!r.ok) { if (r.status === 400 && JSON.stringify(d).includes("thinking") && sansReflexion) { sansReflexion = false; continue } throw new Error("API " + r.status) }
+    const texte = (d.content || []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("").trim()
+    if (texte) return texte
+    sansReflexion = false; max_tokens += 3000
+  }
+  throw new Error("réponse vide")
+}
+const CLES = "Tu aides à chercher dans les écrits d'Ahmed Sékou Touré (1958-1984). Pour la question donnée, écris seulement une ligne de 8 à 12 mots-clés, séparés par des espaces, dans le vocabulaire de ces textes et de cette époque (par exemple : Parti-État, P.D.G., révolution culturelle, C.E.R., P.R.L., impérialisme, cinquième colonne, peuple-classe). Aucune phrase, aucune réponse à la question."
+
+// ---------- contrôles ----------
+const norm = (t: string) => sansAccent(t.replace(/[’]/g, "'").replace(/[  ]/g, " ").replace(/œ/gi, "oe")).replace(/\s+/g, " ").trim().replace(/^[ .,;:!?]+|[ .,;:!?]+$/g, "")
+function controle(rep: string, sources: string[], libres: string) {
+  const base = norm(sources.join(" ")); const fautes: string[] = []
+  for (const m of rep.matchAll(/«\s*([^»]{12,})»|“([^”]{12,})”|"([^"]{12,})"/g)) {
+    const c = m[1] || m[2] || m[3]
+    for (const seg of c.split(/\[?\.\.\.\]?|\[?…\]?/)) { const n = norm(seg); if (n.split(" ").length >= 4 && !base.includes(n) && !libres.includes(n)) fautes.push(`citation introuvable : « ${seg.trim()} »`) }
+  }
+  return fautes
+}
+function controlePages(rep: string, passages: P[], fiches: string) {
+  const pages = new Set<number>(); for (const p of passages) for (let n = p.d; n <= p.f; n++) pages.add(n)
+  const connues = new Set([...fiches.matchAll(/p\. ?(\d+)/g)].map(m => +m[1]))
+  return [...rep.matchAll(/\bp\. ?(\d+)/g)].map(m => +m[1]).filter(n => !pages.has(n) && !connues.has(n)).map(n => "page non fournie : p. " + n)
+}
+function entier(t: string) {
+  t = t.trim()
+  if (t && !".!?»)…".includes(t[t.length - 1])) { const i = Math.max(...[".", "!", "?", "»"].map(c => t.lastIndexOf(c))); if (i > t.length * .5) t = t.slice(0, i + 1) + "\n(Écris suite pour continuer.)" }
+  return t
+}
+
+// ---------- plafond du jour ----------
+async function compte(): Promise<boolean> {
+  const store = getStore("syli-compteur"); const jour = new Date().toISOString().slice(0, 10)
+  const n = Number((await store.get(jour)) || "0")
+  if (n >= MAX_PAR_JOUR) return false
+  await store.set(jour, String(n + 1)); return true
+}
+
+const json = (o: unknown, status = 200) => Response.json(o, { status, headers: { "cache-control": "no-store" } })
+
+export default async (req: Request, context: Context) => {
+  if (req.method !== "POST") return json({ erreur: "POST seulement" }, 405)
+  let corps: any = {}; try { corps = await req.json() } catch { }
+  const q = String(corps.q || "").trim().slice(0, 600)
+  const histoire = (Array.isArray(corps.h) ? corps.h : []).slice(-3).map((x: any) => ({ q: String(x.q || "").slice(0, 600), r: String(x.r || "").slice(0, 2000) }))
+  if (!q) return json({ erreur: "Question vide." }, 400)
+  try {
+    if (!(await compte())) return json({ r: "Syli a répondu à beaucoup de questions aujourd'hui. Reviens demain, ou cherche dans la Bibliothèque en attendant.", refs: [] })
+    const sys = (data as any).sys as string
+    const contexte = histoire.slice(-2).map((h: any) => h.q).join(" ")
+    const cles = await appel(CLES, [{ role: "user", content: (contexte + " " + q).trim() }], 200)
+    const passages = meilleurs((contexte + " " + q).trim(), cles)
+    const msg: any[] = []
+    for (const h of histoire) msg.push({ role: "user", content: h.q }, { role: "assistant", content: h.r })
+    const debut = histoire.length ? "(Suite de la conversation : ne redis pas bienvenue.)\n" : "(Premier message de la conversation.)\n"
+    msg.push({ role: "user", content: debut + "QUESTION : " + q + "\n\nPASSAGES :\n\n" + passages.map((p, i) => bloc(i + 1, p)).join("\n\n") })
+    const sources = [...passages.map(p => p.x), q, ...histoire.map((h: any) => h.r)]
+    const libres = norm(sys)
+    let rep = entier(await appel(sys, msg))
+    let fautes = [...controle(rep, sources, libres), ...controlePages(rep, passages, sys)]
+    if (fautes.length) {
+      msg.push({ role: "assistant", content: rep }, { role: "user", content: "Contrôle automatique : " + fautes.join(" | ") + ". Réécris ta réponse : entre guillemets, seulement des mots exactement présents dans les passages ; seulement des pages fournies. Sinon reformule sans guillemets." })
+      rep = entier(await appel(sys, msg))
+      fautes = [...controle(rep, sources, libres), ...controlePages(rep, passages, sys)]
+      if (fautes.length) rep = "Je n'ai pas pu vérifier ma réponse mot pour mot dans mes textes. Pose ta question autrement, ou demande un sujet précis."
+    }
+    return json({ r: rep, refs: passages.map(p => ({ ref: ref(p), orateur: p.a })) })
+  } catch (e) {
+    console.log("syli erreur", String(e))
+    return json({ r: "Syli est indisponible pour le moment. Réessaie dans quelques minutes.", refs: [] }, 200)
+  }
+}
+
+export const config: Config = {
+  path: "/api/syli",
+  method: "POST",
+  rateLimit: { windowLimit: 6, windowSize: 60, aggregateBy: ["ip", "domain"] },
+}

@@ -51,7 +51,8 @@ function bloc(i: number, p: P) {
 
 // ---------- modèle ----------
 async function appel(systeme: string, messages: any[], max_tokens = 900): Promise<string> {
-  const cle = Netlify.env.get("ANTHROPIC_API_KEY"); if (!cle) throw new Error("clé absente")
+  const cle = (Netlify.env.get("ANTHROPIC_API_KEY") || "").trim().replace(/^["']+|["']+$/g, "").trim(); if (!cle) throw new Error("clé absente")
+  if (!cle.startsWith("sk-ant-")) console.log("syli : la clé ne commence pas par sk-ant- (longueur " + cle.length + ")")
   let sansReflexion = true
   for (let essai = 0; essai < 3; essai++) {
     const corps: any = { model: MODELE, max_tokens: sansReflexion ? max_tokens : max_tokens + 3000, system: [{ type: "text", text: systeme, cache_control: { type: "ephemeral" } }], messages }

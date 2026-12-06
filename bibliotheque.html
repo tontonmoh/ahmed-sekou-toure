@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bibliothèque — Ahmed Sékou Touré</title>
+<meta name="description" content="Table des textes d'Ahmed Sékou Touré : pour chaque texte, le livre, les pages et qui parle. Par thème, par livre, par orateur. Un travail de L'Atelier Solidaire, Conakry.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="commun.css?v=2026-12-06c">
+<style>
+:root{--nuit:#0F3D2E;--nuit2:#0B2F23;--papier:#F4F6F3;--carte:#FFFFFF;--encre:#18241F;--doux:#5C6B64;--trait:#D7DED9;--jaune:#F2C230;--surl:#FBE7A1;
+--st:#0F7A4B;--autre:#9A5B00;--ns:#5E6662;--doc:#2B5C8A;--rayon:14px}
+@media (prefers-color-scheme:dark){:root{--nuit:#0A2A20;--nuit2:#072019;--papier:#0E1714;--carte:#16211D;--encre:#E8EEEA;--doux:#9AA9A2;--trait:#2A3833;--surl:#5E4F14;--st:#5CC994;--autre:#E3A955;--ns:#AEB6B2;--doc:#8DB7E2}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--papier);color:var(--encre);font:400 16px/1.55 "Archivo",system-ui,sans-serif;font-stretch:100%}
+.hero{background:var(--nuit);color:#F4F6F3;position:relative;overflow:hidden}
+.hero-in{max-width:960px;margin:auto;padding:36px 16px 30px;position:relative}
+.hero-photo{position:absolute;top:0;right:-40px;height:470px;width:auto;filter:grayscale(1) contrast(1.15);mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 45%),linear-gradient(to bottom,#000 65%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 45%),linear-gradient(to bottom,#000 65%,transparent 100%);mask-composite:intersect;pointer-events:none}
+.hero-in>*:not(.hero-photo){position:relative}
+@media (min-width:900px){.hero-photo{right:0;height:560px}}
+@media (max-width:640px){.hero-photo{height:330px;right:-70px;opacity:.85}}
+@media (prefers-color-scheme:dark){.hero-photo{mix-blend-mode:normal;filter:grayscale(1) brightness(.75) contrast(1.1);opacity:.55}}
+.hero h1{font-family:"Archivo",sans-serif;font-stretch:62%;font-weight:800;font-size:clamp(64px,17vw,164px);line-height:.84;letter-spacing:-.01em;margin:0 0 22px;text-transform:none}
+.sous{font-size:clamp(17px,2.4vw,20px);line-height:1.45;max-width:38ch;margin:0 0 22px;color:#D9E4DE}
+.vers-syli{margin:12px 0 18px;color:#D9E4DE;font-size:15px}.vers-syli a{color:var(--jaune);font-weight:700}
+.accroche{display:block;font-weight:700;font-stretch:80%;font-size:clamp(24px,3.6vw,32px);line-height:1.1;color:#F4F6F3;margin-bottom:8px}
+.recherche{display:flex;gap:0;background:#F4F6F3;border-radius:999px;padding:5px;max-width:640px}
+.recherche input{flex:1;min-width:0;border:0;background:transparent;font:500 17px/1.2 "Archivo",sans-serif;padding:12px 16px;color:#18241F;outline:none}
+.recherche input::placeholder{color:#6B7A73}
+.recherche label{position:absolute;left:-9999px}
+.recherche:focus-within{box-shadow:0 0 0 3px var(--jaune)}
+.themes{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;max-width:900px}
+.theme{font:600 15px/1 "Archivo",sans-serif;font-stretch:88%;padding:10px 14px;border-radius:999px;border:1px solid rgba(244,246,243,.28);background:transparent;color:#F4F6F3;cursor:pointer}
+.theme small{font-weight:500;opacity:.7;margin-left:6px}
+.theme:hover{border-color:rgba(244,246,243,.6)}
+@media (max-width:640px){.themes{flex-wrap:nowrap;overflow-x:auto;margin:20px -16px 0;padding:0 16px 4px;scrollbar-width:none}.themes::-webkit-scrollbar{display:none}.theme{flex:none}.hero-in{padding-top:28px}}
+.theme[aria-pressed=true]{background:var(--jaune);border-color:var(--jaune);color:#18241F}
+.voix{margin-top:26px;max-width:640px}
+.part{display:flex;height:6px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.15)}
+.part i{display:block}
+.legende{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#C9D6CF;margin-top:8px}
+.legende i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+main{max-width:960px;margin:auto;padding:0 16px 80px}
+.filtres{display:flex;flex-wrap:wrap;gap:8px;padding:18px 0 12px;align-items:center}
+select,.btn{font:500 14px/1.2 "Archivo",sans-serif;padding:9px 12px;border:1px solid var(--trait);border-radius:10px;background:var(--carte);color:var(--encre);min-width:0;max-width:100%;cursor:pointer}
+select{flex:1 1 170px}
+.btn:hover,select:hover{border-color:var(--doux)}
+.btn[aria-pressed=true]{background:var(--encre);color:var(--papier);border-color:var(--encre)}
+.btn.plein{background:var(--nuit);color:#fff;border-color:var(--nuit)}
+.actions-haut{display:flex;gap:8px;flex-wrap:wrap}
+#compte{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;padding:14px 0 8px;border-bottom:2px solid var(--encre)}
+#nb{font:700 22px/1.1 "Archivo",sans-serif;font-stretch:75%}
+.lien{background:none;border:0;padding:0;font:500 14px "Archivo",sans-serif;color:var(--st);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+ul{list-style:none;margin:0;padding:0}
+li.t{border-bottom:1px solid var(--trait)}
+.tete{display:block;width:100%;text-align:left;background:none;border:0;padding:14px 0;font:inherit;color:inherit;cursor:pointer}
+.titre{font-weight:650;font-stretch:85%;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--doux);margin-top:4px}
+.qui{font-weight:600}
+.st{color:var(--st)}.autre{color:var(--autre)}.ns{color:var(--ns)}.doc{color:var(--doc)}
+mark{background:var(--surl);color:inherit;border-radius:3px;padding:0 2px}
+.fiche{background:var(--carte);border:1px solid var(--trait);border-radius:var(--rayon);padding:16px;margin:0 0 16px}
+.fiche dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 14px;font-size:15px}
+.fiche dt{color:var(--doux)}.fiche dd{margin:0;overflow-wrap:anywhere}
+.ref{font-size:14px;background:var(--papier);border-radius:10px;padding:10px 12px;margin:0 0 14px;overflow-wrap:anywhere}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.etiq{display:inline-block;font-size:13px;border-radius:999px;padding:2px 10px;margin:0 6px 6px 0;background:var(--papier);color:var(--doux)}
+.vide{padding:28px 0;color:var(--doux)}
+a{color:var(--st)}
+h2{font:700 30px/1.05 "Archivo",sans-serif;font-stretch:70%;margin:56px 0 12px}
+.onu li a{display:block;padding:12px 0;font-weight:600;font-stretch:88%}
+.note{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px 28px;font-size:15px;color:var(--encre)}
+.note p{margin:0}
+.note b{display:block;font-stretch:85%;font-size:16px;margin-bottom:2px}
+footer{color:var(--doux);font-size:14px;margin-top:48px;padding-top:16px;border-top:1px solid var(--trait)}
+#lecteur{position:fixed;inset:0;background:var(--papier);z-index:10;display:none;flex-direction:column}
+#lecteur.ouvert{display:flex}
+#lecteur .barre{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;padding:10px 16px;background:var(--nuit);color:#fff}
+#lecteur .barre b{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 18px/1.2 "Archivo",sans-serif;font-stretch:75%;overflow-wrap:anywhere}
+#lecteur .barre .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+#corps{overflow-y:auto;flex:1;padding:24px 16px 70px}
+#texte{max-width:640px;margin:auto;font:400 var(--taille,19px)/1.7 "Literata",Georgia,serif}
+#texte p{margin:0 0 .95em;white-space:pre-line}
+#texte .pg{display:block;font:500 13px/1 "Archivo",sans-serif;color:var(--doux);margin:26px 0 10px}
+#texte .sep{border:0;border-top:1px solid var(--trait);margin:30px 0}
+#texte .qui2{font:600 14px/1.4 "Archivo",sans-serif;margin:0 0 14px}
+.bas{max-width:640px;margin:20px auto 0}
+#info{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--encre);color:var(--papier);padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#info.vu{opacity:1}
+:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+.recherche input:focus-visible{outline:none}
+</style>
+
+</head>
+<body>
+<nav class="menu" aria-label="Menu principal"><div class="menu-in"><a class="marque" href="./">Ahmed Sékou Touré</a>
+<ul><li><a class="it" href="bibliotheque.html" aria-current="page">Bibliothèque</a></li><li><a class="it" href="syli.html">Syli</a></li><li><a class="it" href="biographie.html">Biographie</a></li><li><a class="it" href="mediatheque.html">Médiathèque</a></li><li><a class="it" href="apropos.html">À propos</a></li></ul></div></nav>
+<header class="hero">
+<div class="hero-in">
+<img class="hero-photo" src="photos/p_poing.jpg" alt="">
+<h1>Ahmed<br>Sékou<br>Touré</h1>
+<p class="sous"><strong class="accroche">Un patrimoine africain en héritage.</strong><span id="sous">Ses livres numérisés, à chercher et à lire en entier.</span></p>
+<form class="recherche" role="search" onsubmit="event.preventDefault();document.getElementById('compte').scrollIntoView()">
+<label for="q">Chercher un texte</label>
+<input type="search" id="q" placeholder="École, monnaie, Senghor…" autocomplete="off">
+<button class="btn plein" type="submit" style="border-radius:999px;padding:10px 18px;background:var(--jaune);color:#18241F;border-color:var(--jaune);font-weight:700">Chercher</button>
+</form>
+<p class="vers-syli">Une question précise ? <a href="syli.html">Demande à Syli</a>, il répond avec le tome et la page.</p>
+<div class="themes" id="themes" role="group" aria-label="Choisir un sujet"></div>
+<div class="voix"><div class="part" id="part" role="img" aria-label="Répartition des textes selon celui qui parle"></div><div class="legende" id="legende"></div></div>
+</div>
+</header>
+<main>
+<div class="filtres">
+<select id="tome" aria-label="Livre"><option value="">Tous les livres</option></select>
+<select id="qui" aria-label="Qui parle"><option value="">Toutes les voix</option><option value="st">Sékou Touré</option><option value="autre">Autres orateurs</option><option value="ns">Textes non signés</option><option value="doc">Documents</option></select>
+<select id="forme" aria-label="Genre de texte"><option value="">Tous les genres</option></select>
+<select id="tri" aria-label="Classement"><option value="">Dans l'ordre des livres</option><option value="titre">Par titre, de A à Z</option><option value="annee">Par année (textes datés seulement)</option></select>
+</div>
+<div class="actions-haut">
+<button class="btn" id="hasard">Un texte au hasard</button>
+<button class="btn" id="selbtn" aria-pressed="false">Ma sélection (<span id="nsel">0</span>)</button>
+<button class="btn" id="raz">Tout effacer</button>
+</div>
+<div id="compte" aria-live="polite"><span id="nb">Chargement…</span><span><button class="lien" id="partage">Copier le lien de cette recherche</button> <button class="lien" id="toutes" hidden>Copier toutes les références</button></span></div>
+<ul id="liste"></ul>
+<button class="btn" id="plus" hidden style="margin:18px 0">Afficher la suite</button>
+
+<h2>Discours à l'ONU</h2>
+<p>Comptes rendus officiels de l'Assemblée générale des Nations Unies, transcrits page par page.</p>
+<ul id="onu" class="onu"></ul>
+
+<h2>À savoir</h2>
+<div class="note">
+<p><b>Le texte intégral</b>Chaque texte se lit en entier avec « Lire le texte ». Ces livres, édités par l'Imprimerie Patrice Lumumba avec les moyens de la nation, appartiennent au patrimoine national.</p>
+<p><b>Une transcription fidèle</b>Les livres sont transcrits page par page. Les mots illisibles ou incertains sont signalés entre crochets.</p>
+<p><b>Qui parle</b>Les livres contiennent aussi des rapports de ministres, des lettres, des dépositions et des articles sans signature. Ils sont signalés pour ne pas être attribués à Sékou Touré par erreur.</p>
+<p><b>Les sujets</b>Ils sont repérés automatiquement d'après les mots du titre et du texte. Un texte peut manquer dans un sujet : la recherche par mot reste le moyen le plus sûr.</p>
+<p><b>Ta sélection</b>Elle reste sur ton appareil. Personne d'autre ne la voit.</p>
+<p><b>Ce qui manque</b>Tous les livres ne sont pas encore numérisés, et quelques pages sont absentes.</p>
+</div>
+<footer>Un travail de L'Atelier Solidaire, Conakry, Guinée. Photo du bandeau : Getty Images. <a href="apropos.html">À propos du projet</a></footer>
+</main>
+<div id="lecteur" role="dialog" aria-modal="true" aria-labelledby="ltitre">
+<div class="barre"><b id="ltitre"></b>
+<button class="btn" id="moins" aria-label="Texte plus petit">A−</button><button class="btn" id="plusA" aria-label="Texte plus grand">A+</button>
+<button class="btn" id="fermer">Fermer</button></div>
+<div id="corps"><div id="texte"></div>
+<div class="bas"><button class="btn plein" id="suite">Continuer la lecture</button></div></div>
+</div>
+<div id="info" role="status"></div>
+<script>
+
+const VERSION="2026-12-06";
+const G={st:"Sékou Touré",autre:"Autre orateur",ns:"Non signé",doc:"Document"},COUL={st:"var(--st)",autre:"var(--autre)",ns:"var(--ns)",doc:"var(--doc)"};
+const sa=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let D=null,vu=60,E={q:"",tome:"",qui:"",forme:"",tri:"",theme:"",sel:false,o:""},SEL=new Set();
+try{SEL=new Set(JSON.parse(localStorage.getItem("ast-selection")||"[]"))}catch(e){}
+const garde=()=>{try{localStorage.setItem("ast-selection",JSON.stringify([...SEL]))}catch(e){}$("nsel").textContent=SEL.size};
+const cle=x=>x[0]+":"+x[2]+":"+sa(x[1]).slice(0,24);
+const pages=(a,b)=>!a?"pages non numérotées":a===b?"p. "+a:"p. "+a+"-"+b;
+function reference(x){const t=D.tomes[x[0]].replace(/^Tome (\d+) — /,"t. $1, "),fin=", dans Ahmed Sékou Touré, "+t+", Conakry, Imprimerie Patrice Lumumba, "+pages(x[2],x[3])+".";
+  if(x[4]==="st")return "Ahmed Sékou Touré, « "+x[1]+" », dans "+t+", Conakry, Imprimerie Patrice Lumumba, "+pages(x[2],x[3])+".";
+  if(x[4]==="autre")return (x[5]||"Autre orateur")+", « "+x[1]+" »"+fin;
+  return "« "+x[1]+" » ("+(x[4]==="doc"?"document":"texte non signé")+(x[5]?" : "+x[5]:"")+")"+fin}
+function dire(m){const i=$("info");i.textContent=m;i.classList.add("vu");clearTimeout(dire.t);dire.t=setTimeout(()=>i.classList.remove("vu"),1800)}
+async function copie(txt,ok){try{await navigator.clipboard.writeText(txt);dire(ok)}catch(e){prompt("Copie ce texte :",txt)}}
+function surligne(node,txt,mots){if(!mots.length){node.textContent=txt;return}
+  const n=sa(txt);let i=0;const pos=[];mots.forEach(m=>{let k=n.indexOf(m);while(k>=0){pos.push([k,k+m.length]);k=n.indexOf(m,k+m.length)}});
+  if(n.length!==txt.length||!pos.length){node.textContent=txt;return}
+  pos.sort((a,b)=>a[0]-b[0]);pos.forEach(([a,b])=>{if(a<i)return;node.append(txt.slice(i,a));node.append(el("mark",null,txt.slice(a,b)));i=b});node.append(txt.slice(i))}
+function ecritHash(){const p=new URLSearchParams();for(const k of["q","tome","qui","forme","tri","theme","o"])if(E[k]!=="")p.set(k,E[k]);if(E.sel)p.set("sel","1");
+  history.replaceState(null,"",p.toString()?"#"+p:location.pathname+location.search)}
+function litHash(){const p=new URLSearchParams(location.hash.slice(1));for(const k of["q","tome","qui","forme","tri","theme","o"])E[k]=p.get(k)||"";E.sel=p.get("sel")==="1"}
+function versChamps(){$("q").value=E.q;$("tome").value=E.tome;$("qui").value=E.qui;$("forme").value=E.forme;$("tri").value=E.tri;$("selbtn").setAttribute("aria-pressed",E.sel);
+  document.querySelectorAll("#themes .theme").forEach(b=>b.setAttribute("aria-pressed",b.dataset.i===E.theme))}
+function resultats(){const mots=sa(E.q).split(/\s+/).filter(Boolean);
+  let R=D.textes.filter(x=>(E.tome===""||x[0]==E.tome)&&(!E.qui||x[4]===E.qui)&&(E.forme===""||x[8]==E.forme)&&(E.theme===""||x[7].includes(+E.theme))&&(!E.sel||SEL.has(x.k))&&mots.every(m=>x.r.includes(m)));
+  if(E.tri==="titre")R=[...R].sort((a,b)=>a[1].localeCompare(b[1],"fr"));
+  if(E.tri==="annee")R=R.filter(x=>x[9]).sort((a,b)=>a[9]-b[9]);
+  return [R,mots]}
+function fiche(x){const f=el("div","fiche"),dl=el("dl");
+  const lig=(a,b)=>{dl.append(el("dt",null,a),el("dd",null,b))};
+  lig("Livre",D.tomes[x[0]]);lig("Pages",pages(x[2],x[3]));lig("Qui parle",G[x[4]]+(x[5]?" : "+x[5]:""));if(x[6])lig("Date",x[6]);if(x[8]>=0)lig("Genre",D.formes[x[8]]);
+  f.append(dl);if(x[7].length){const s=el("div");s.style.marginBottom="12px";x[7].forEach(i=>s.append(el("span","etiq",D.themes[i])));f.append(s)}
+  f.append(el("p","ref",reference(x)));const a=el("div","actions");
+  const b1=el("button","btn","Copier la référence");b1.onclick=()=>copie(reference(x),"Référence copiée");
+  const b2=el("button","btn","Copier le lien de ce texte");b2.onclick=()=>copie(location.origin+location.pathname+"#o="+encodeURIComponent(x.k),"Lien copié");
+  const b3=el("button","btn",SEL.has(x.k)?"Retirer de ma sélection":"Garder dans ma sélection");
+  b3.onclick=()=>{SEL.has(x.k)?SEL.delete(x.k):SEL.add(x.k);garde();b3.textContent=SEL.has(x.k)?"Retirer de ma sélection":"Garder dans ma sélection";dire(SEL.has(x.k)?"Gardé":"Retiré");if(E.sel)rendu()};
+  a.append(b1,b2,b3);if(x[10]){const b0=el("button","btn","Lire le texte");b0.className="btn plein";b0.onclick=()=>lire(x);a.prepend(b0)}
+  f.append(a);return f}
+let LI={i:-1,fin:-1,qui:""},TAILLE=18;try{TAILLE=+localStorage.getItem("ast-taille")||18}catch(e){}
+function blocTexte(i,txt){const x=D.textes[i],w=document.createDocumentFragment();
+  const qui=G[x[4]]+(x[5]?" — "+x[5]:"");
+  if(qui!==LI.qui){if($("texte").childElementCount)w.append(el("hr","sep"));w.append(el("div","qui2 "+x[4],"Qui parle : "+qui));LI.qui=qui}
+  txt.split(/\n(?=\[p\. )/).forEach(pg=>{const m=pg.match(/^\[p\. ([^\]]*)\]\n?/);if(m){w.append(el("span","pg","p. "+m[1]));pg=pg.slice(m[0].length)}
+    pg.split(/\n{2,}/).forEach(par=>{if(par.trim())w.append(el("p",null,par.trim()))})});
+  $("texte").append(w)}
+async function charge(i){const r=await fetch("lecture/"+i+".txt?v="+VERSION);if(!r.ok)throw 0;return r.text()}
+function suivant(i){const t=D.textes[i];for(let k=i+1;k<D.textes.length;k++){if(D.textes[k][0]!==t[0])return -1;if(D.textes[k][10])return k}return -1}
+async function lire(x){const i=D.textes.indexOf(x);$("texte").textContent="";$("texte").style.setProperty("--taille",TAILLE+"px");
+  $("ltitre").textContent=D.tomes[x[0]];$("lecteur").classList.add("ouvert");document.body.style.overflow="hidden";
+  try{LI={i,fin:i,qui:""};let t=await charge(i);blocTexte(i,t);let mots=t.split(/\s+/).length,k;while(mots<150&&(k=suivant(LI.fin))>=0){t=await charge(k);blocTexte(k,t);LI.fin=k;mots+=t.split(/\s+/).length}$("suite").hidden=suivant(LI.fin)<0;$("corps").scrollTop=0;$("fermer").focus()}
+  catch(e){$("texte").append(el("p",null,"Le texte n'a pas pu être chargé. Vérifie ta connexion et réessaie."))}}
+function rendu(){const[R,mots]=resultats();ecritHash();
+  const actif=E.q||E.tome||E.qui||E.forme!==""||E.theme!==""||E.sel||E.tri;
+  $("nb").textContent=R.length+(R.length>1?" textes":" texte")+(E.sel?" dans ta sélection":actif?" trouvés":" dans la table");
+  $("toutes").hidden=!R.length||R.length>200;$("raz").hidden=!actif;
+  const ul=$("liste");ul.textContent="";
+  if(!R.length){const v=el("li","vide");v.append(E.sel?"Ta sélection est vide. Ouvre un texte et choisis « Garder dans ma sélection ».":"Aucun texte ne correspond. Essaie un mot plus court, un autre sujet, ou efface les filtres.");ul.append(v)}
+  R.slice(0,vu).forEach(x=>{const li=el("li","t"),b=el("button","tete");b.setAttribute("aria-expanded",E.o===x.k);
+    const t=el("div","titre");surligne(t,x[1],mots);const m=el("div","meta"),q=el("span","qui "+x[4],G[x[4]]+(x[5]?" : "+x[5]:""));
+    m.append(q,el("span",null,D.tomes[x[0]]),el("span",null,pages(x[2],x[3])));if(x[9])m.append(el("span",null,String(x[9])));if(SEL.has(x.k))m.append(el("span",null,"Gardé"));b.append(t,m);li.append(b);
+    if(E.o===x.k){li.append(fiche(x));li.id="ouvert"}
+    b.onclick=()=>{E.o=E.o===x.k?"":x.k;rendu()};ul.append(li)});
+  $("plus").hidden=R.length<=vu}
+function change(k,v){E[k]=v;E.o="";vu=60;versChamps();rendu()}
+fetch("textes.json?v="+VERSION).then(r=>r.json()).then(d=>{if(!d.themes)throw 0;D=d;
+  d.textes.forEach(x=>{x.k=cle(x);x.r=sa(x[1]+" "+d.tomes[x[0]]+" "+x[5]+" "+x[6]+" "+G[x[4]])});
+  const n={st:0,autre:0,ns:0,doc:0};d.textes.forEach(x=>n[x[4]]++);const T=d.textes.length;
+  $("sous").textContent=T.toLocaleString("fr-FR")+" textes dans "+d.tomes.length+" livres, à chercher et à lire en entier.";
+  for(const k in n){const i=el("i");i.style.cssText="width:"+(100*n[k]/T)+"%;background:"+COUL[k];$("part").append(i);const l=el("span");const c=el("i");c.style.background=COUL[k];l.append(c,G[k]+" : "+n[k]);$("legende").append(l)}
+  const ct=d.themes.map(()=>0);d.textes.forEach(x=>x[7].forEach(i=>ct[i]++));
+  d.themes.forEach((nom,i)=>{const b=el("button","puce");b.dataset.i=String(i);b.className="theme";b.append(nom,el("small",null,ct[i]));b.setAttribute("aria-pressed","false");b.onclick=()=>{change("theme",E.theme===String(i)?"":String(i));$("compte").scrollIntoView()};$("themes").append(b)});
+  d.tomes.map((nm,i)=>[nm,i]).sort((a,b)=>a[0].localeCompare(b[0],"fr",{numeric:true})).forEach(([nm,i])=>$("tome").add(new Option(nm,i)));
+  d.formes.forEach((nm,i)=>$("forme").add(new Option(nm,i)));
+  $("q").oninput=e=>change("q",e.target.value);["tome","qui","forme","tri"].forEach(k=>$(k).onchange=e=>change(k,e.target.value));
+  $("selbtn").onclick=()=>change("sel",!E.sel);$("plus").onclick=()=>{vu+=120;rendu()};
+  $("raz").onclick=()=>{E={q:"",tome:"",qui:"",forme:"",tri:"",theme:"",sel:false,o:""};vu=60;versChamps();rendu()};
+  $("hasard").onclick=()=>{const P=d.textes.filter(x=>x[4]==="st"&&x[1][0]!=="("),x=P[Math.floor(Math.random()*P.length)];E={q:"",tome:String(x[0]),qui:"",forme:"",tri:"",theme:"",sel:false,o:x.k};vu=1e4;versChamps();rendu();const o=$("ouvert");if(o)o.scrollIntoView({block:"center"})};
+  $("fermer").onclick=()=>{$("lecteur").classList.remove("ouvert");document.body.style.overflow=""};
+  addEventListener("keydown",e=>{if(e.key==="Escape"&&$("lecteur").classList.contains("ouvert"))$("fermer").click()});
+  $("suite").onclick=async()=>{const k=suivant(LI.fin);if(k<0)return;$("suite").disabled=true;try{blocTexte(k,await charge(k));LI.fin=k}catch(e){dire("Chargement impossible")}$("suite").disabled=false;$("suite").hidden=suivant(LI.fin)<0};
+  const taille=d=>{TAILLE=Math.max(14,Math.min(26,TAILLE+d));$("texte").style.setProperty("--taille",TAILLE+"px");try{localStorage.setItem("ast-taille",TAILLE)}catch(e){}};
+  $("moins").onclick=()=>taille(-2);$("plusA").onclick=()=>taille(2);
+  $("partage").onclick=()=>copie(location.href,"Lien copié");
+  $("toutes").onclick=()=>copie(resultats()[0].map(reference).join("\n"),"Références copiées");
+  litHash();if(E.o&&!E.tome){const x=d.textes.find(y=>y.k===E.o);if(x){E.tome=String(x[0]);vu=1e4}}
+  garde();versChamps();rendu();const o=$("ouvert");if(o)o.scrollIntoView({block:"center"});
+  addEventListener("hashchange",()=>{litHash();versChamps();rendu()});
+}).catch(()=>{$("nb").textContent="La table n'a pas pu être chargée. Recharge la page."});
+fetch("onu/liste.json?v="+VERSION).then(r=>r.json()).then(L=>L.forEach(([n,u])=>{const li=el("li","t"),a=el("a",null,n.replace("ONU - ","").replace("A_","A/").replace("_","/"));a.href=u;a.style.cssText="display:block;padding:11px 0";li.append(a);$("onu").append(li)})).catch(()=>{});
+</script>
+</body>
+</html>

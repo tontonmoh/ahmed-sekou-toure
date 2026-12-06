@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ahmed Sékou Touré — Table des textes</title>
+<title>Bibliothèque — Ahmed Sékou Touré</title>
 <meta name="description" content="Table des textes d'Ahmed Sékou Touré : pour chaque texte, le livre, les pages et qui parle. Par thème, par livre, par orateur. Un travail de L'Atelier Solidaire, Conakry.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="commun.css?v=2026-12-06b">
 <style>
 :root{--nuit:#0F3D2E;--nuit2:#0B2F23;--papier:#F4F6F3;--carte:#FFFFFF;--encre:#18241F;--doux:#5C6B64;--trait:#D7DED9;--jaune:#F2C230;--surl:#FBE7A1;
 --st:#0F7A4B;--autre:#9A5B00;--ns:#5E6662;--doc:#2B5C8A;--rayon:14px}
@@ -15,8 +16,13 @@
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--papier);color:var(--encre);font:400 16px/1.55 "Archivo",system-ui,sans-serif;font-stretch:100%}
-.hero{background:var(--nuit);color:#F4F6F3}
-.hero-in{max-width:960px;margin:auto;padding:36px 16px 30px}
+.hero{background:var(--nuit);color:#F4F6F3;position:relative;overflow:hidden}
+.hero-in{max-width:960px;margin:auto;padding:36px 16px 30px;position:relative}
+.hero-photo{position:absolute;top:0;right:-40px;height:470px;width:auto;filter:grayscale(1) contrast(1.15);mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 45%),linear-gradient(to bottom,#000 65%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 45%),linear-gradient(to bottom,#000 65%,transparent 100%);mask-composite:intersect;pointer-events:none}
+.hero-in>*:not(.hero-photo){position:relative}
+@media (min-width:900px){.hero-photo{right:0;height:560px}}
+@media (max-width:640px){.hero-photo{height:330px;right:-70px;opacity:.85}}
+@media (prefers-color-scheme:dark){.hero-photo{mix-blend-mode:normal;filter:grayscale(1) brightness(.75) contrast(1.1);opacity:.55}}
 .hero h1{font-family:"Archivo",sans-serif;font-stretch:62%;font-weight:800;font-size:clamp(64px,17vw,164px);line-height:.84;letter-spacing:-.01em;margin:0 0 22px;text-transform:none}
 .sous{font-size:clamp(17px,2.4vw,20px);line-height:1.45;max-width:38ch;margin:0 0 22px;color:#D9E4DE}
 .recherche{display:flex;gap:0;background:#F4F6F3;border-radius:999px;padding:5px;max-width:640px}
@@ -88,8 +94,11 @@ footer{color:var(--doux);font-size:14px;margin-top:48px;padding-top:16px;border-
 
 </head>
 <body>
+<nav class="menu" aria-label="Menu principal"><div class="menu-in"><a class="marque" href="./">Ahmed Sékou Touré</a>
+<ul><li><a class="it" href="./" aria-current="page">Bibliothèque</a></li><li><a class="it" href="biographie.html">Biographie</a></li><li><a class="it" href="mediatheque.html">Médiathèque</a></li><li><a class="it" href="apropos.html">À propos</a></li></ul></div></nav>
 <header class="hero">
 <div class="hero-in">
+<img class="hero-photo" src="photos/p_poing.jpg" alt="">
 <h1>Ahmed<br>Sékou<br>Touré</h1>
 <p class="sous" id="sous">Ses livres numérisés, à chercher et à lire en entier.</p>
 <form class="recherche" role="search" onsubmit="event.preventDefault();document.getElementById('compte').scrollIntoView()">
@@ -123,14 +132,14 @@ footer{color:var(--doux);font-size:14px;margin-top:48px;padding-top:16px;border-
 
 <h2>À savoir</h2>
 <div class="note">
-<p><b>Le texte intégral</b>Chaque texte se lit en entier avec « Lire le texte ». Ces livres, édités par l'Imprimerie Patrice Lumumba avec les moyens de la nation, appartiennent au patrimoine national.</p>
+<p><b>Le texte intégral</b>Chaque texte se lit en entier avec « Lire le texte ». Ces livres, édités par l'Imprimerie Patrice Lumumba avec les moyens de la nation, appartiennent au patrimoine national.</p>
 <p><b>Une transcription fidèle</b>Les livres sont transcrits page par page. Les mots illisibles ou incertains sont signalés entre crochets.</p>
 <p><b>Qui parle</b>Les livres contiennent aussi des rapports de ministres, des lettres, des dépositions et des articles sans signature. Ils sont signalés pour ne pas être attribués à Sékou Touré par erreur.</p>
 <p><b>Les sujets</b>Ils sont repérés automatiquement d'après les mots du titre et du texte. Un texte peut manquer dans un sujet : la recherche par mot reste le moyen le plus sûr.</p>
 <p><b>Ta sélection</b>Elle reste sur ton appareil. Personne d'autre ne la voit.</p>
 <p><b>Ce qui manque</b>Tous les livres ne sont pas encore numérisés, et quelques pages sont absentes.</p>
 </div>
-<footer>Un travail de L'Atelier Solidaire, Conakry, Guinée.</footer>
+<footer>Un travail de L'Atelier Solidaire, Conakry, Guinée. Photo du bandeau : Getty Images. <a href="apropos.html">À propos du projet</a></footer>
 </main>
 <div id="lecteur" role="dialog" aria-modal="true" aria-labelledby="ltitre">
 <div class="barre"><b id="ltitre"></b>
@@ -152,9 +161,9 @@ const garde=()=>{try{localStorage.setItem("ast-selection",JSON.stringify([...SEL
 const cle=x=>x[0]+":"+x[2]+":"+sa(x[1]).slice(0,24);
 const pages=(a,b)=>!a?"pages non numérotées":a===b?"p. "+a:"p. "+a+"-"+b;
 function reference(x){const t=D.tomes[x[0]].replace(/^Tome (\d+) — /,"t. $1, "),fin=", dans Ahmed Sékou Touré, "+t+", Conakry, Imprimerie Patrice Lumumba, "+pages(x[2],x[3])+".";
-  if(x[4]==="st")return "Ahmed Sékou Touré, « "+x[1]+" », dans "+t+", Conakry, Imprimerie Patrice Lumumba, "+pages(x[2],x[3])+".";
-  if(x[4]==="autre")return (x[5]||"Autre orateur")+", « "+x[1]+" »"+fin;
-  return "« "+x[1]+" » ("+(x[4]==="doc"?"document":"texte non signé")+(x[5]?" : "+x[5]:"")+")"+fin}
+  if(x[4]==="st")return "Ahmed Sékou Touré, « "+x[1]+" », dans "+t+", Conakry, Imprimerie Patrice Lumumba, "+pages(x[2],x[3])+".";
+  if(x[4]==="autre")return (x[5]||"Autre orateur")+", « "+x[1]+" »"+fin;
+  return "« "+x[1]+" » ("+(x[4]==="doc"?"document":"texte non signé")+(x[5]?" : "+x[5]:"")+")"+fin}
 function dire(m){const i=$("info");i.textContent=m;i.classList.add("vu");clearTimeout(dire.t);dire.t=setTimeout(()=>i.classList.remove("vu"),1800)}
 async function copie(txt,ok){try{await navigator.clipboard.writeText(txt);dire(ok)}catch(e){prompt("Copie ce texte :",txt)}}
 function surligne(node,txt,mots){if(!mots.length){node.textContent=txt;return}
@@ -200,7 +209,7 @@ function rendu(){const[R,mots]=resultats();ecritHash();
   $("nb").textContent=R.length+(R.length>1?" textes":" texte")+(E.sel?" dans ta sélection":actif?" trouvés":" dans la table");
   $("toutes").hidden=!R.length||R.length>200;$("raz").hidden=!actif;
   const ul=$("liste");ul.textContent="";
-  if(!R.length){const v=el("li","vide");v.append(E.sel?"Ta sélection est vide. Ouvre un texte et choisis « Garder dans ma sélection ».":"Aucun texte ne correspond. Essaie un mot plus court, un autre sujet, ou efface les filtres.");ul.append(v)}
+  if(!R.length){const v=el("li","vide");v.append(E.sel?"Ta sélection est vide. Ouvre un texte et choisis « Garder dans ma sélection ».":"Aucun texte ne correspond. Essaie un mot plus court, un autre sujet, ou efface les filtres.");ul.append(v)}
   R.slice(0,vu).forEach(x=>{const li=el("li","t"),b=el("button","tete");b.setAttribute("aria-expanded",E.o===x.k);
     const t=el("div","titre");surligne(t,x[1],mots);const m=el("div","meta"),q=el("span","qui "+x[4],G[x[4]]+(x[5]?" : "+x[5]:""));
     m.append(q,el("span",null,D.tomes[x[0]]),el("span",null,pages(x[2],x[3])));if(x[9])m.append(el("span",null,String(x[9])));if(SEL.has(x.k))m.append(el("span",null,"Gardé"));b.append(t,m);li.append(b);

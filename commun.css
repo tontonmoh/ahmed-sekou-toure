@@ -1,0 +1,19 @@
+/* Commun à toutes les pages : couleurs, menu, pied de page */
+:root{--nuit:#0F3D2E;--nuit2:#0B2F23;--papier:#F4F6F3;--carte:#FFFFFF;--encre:#18241F;--doux:#5C6B64;--trait:#D7DED9;--jaune:#F2C230;--surl:#FBE7A1;
+--st:#0F7A4B;--autre:#9A5B00;--ns:#5E6662;--doc:#2B5C8A;--rayon:14px}
+@media (prefers-color-scheme:dark){:root{--nuit:#0A2A20;--nuit2:#072019;--papier:#0E1714;--carte:#16211D;--encre:#E8EEEA;--doux:#9AA9A2;--trait:#2A3833;--surl:#5E4F14;--st:#5CC994;--autre:#E3A955;--ns:#AEB6B2;--doc:#8DB7E2}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papier);color:var(--encre);font:400 16px/1.55 "Archivo",system-ui,sans-serif}
+:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+.menu{background:var(--nuit);color:#F4F6F3;border-bottom:1px solid rgba(244,246,243,.12)}
+.menu-in{max-width:960px;margin:auto;padding:0 16px;display:flex;align-items:center;gap:20px;min-height:56px}
+.marque{font:800 17px/1 "Archivo",sans-serif;font-stretch:70%;color:#F4F6F3;text-decoration:none;white-space:nowrap;letter-spacing:.01em}
+.menu ul{display:flex;gap:4px;list-style:none;margin:0 0 0 auto;padding:0;overflow-x:auto;scrollbar-width:none}
+.menu ul::-webkit-scrollbar{display:none}
+.menu a.it{display:block;padding:18px 10px 15px;color:#D9E4DE;text-decoration:none;font:600 15px/1 "Archivo",sans-serif;font-stretch:85%;white-space:nowrap;border-bottom:3px solid transparent}
+.menu a.it:hover{color:#fff}
+.menu a.it[aria-current=page]{color:#fff;border-bottom-color:var(--jaune)}
+@media (max-width:640px){.marque{display:none}.menu ul{margin:0 -16px;padding:0 10px;width:calc(100% + 32px);justify-content:space-between}.menu a.it{padding:17px 7px 14px;font-size:15px}}
+.pied{max-width:960px;margin:0 auto;padding:18px 16px 40px;color:var(--doux);font-size:14px;border-top:1px solid var(--trait);display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between}
+.pied a{color:var(--doux)}
+.credit{font-size:12px;color:var(--doux)}

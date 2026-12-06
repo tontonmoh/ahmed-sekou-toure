@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Médiathèque — Ahmed Sékou Touré</title>
+<meta name="description" content="Photos d'archives d'Ahmed Sékou Touré et ses discours à l'ONU.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="commun.css?v=2026-12-06b">
+<style>
+.tete-med{background:var(--nuit);color:#F4F6F3}
+.tete-in{max-width:960px;margin:auto;padding:36px 16px 26px}
+.tete-med h1{font:800 clamp(56px,13vw,120px)/.86 "Archivo",sans-serif;font-stretch:62%;margin:0 0 14px}
+.tete-med p{font-size:clamp(17px,2.4vw,20px);color:#D9E4DE;margin:0;max-width:40ch}
+.sauts{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.sauts a{color:#F4F6F3;text-decoration:none;font:600 15px/1 "Archivo",sans-serif;font-stretch:88%;padding:10px 14px;border-radius:999px;border:1px solid rgba(244,246,243,.3)}
+.sauts a:hover{border-color:rgba(244,246,243,.65)}
+main{max-width:960px;margin:auto;padding:0 16px 64px}
+h2{font:700 34px/1.05 "Archivo",sans-serif;font-stretch:70%;margin:44px 0 6px;scroll-margin-top:12px}
+.chapo{color:var(--doux);margin:0 0 16px;max-width:62ch}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.cat{font:600 14px/1 "Archivo",sans-serif;font-stretch:90%;padding:9px 13px;border-radius:999px;border:1px solid var(--trait);background:var(--carte);color:var(--encre);cursor:pointer}
+.cat small{color:var(--doux);margin-left:5px;font-weight:500}
+.cat[aria-pressed=true]{background:var(--encre);color:var(--papier);border-color:var(--encre)}
+.cat[aria-pressed=true] small{color:inherit;opacity:.75}
+.grille{columns:3 260px;column-gap:14px}
+.grille button{display:block;width:100%;padding:0;margin:0 0 14px;border:0;background:none;cursor:zoom-in;text-align:left;break-inside:avoid;color:inherit;font:inherit}
+.grille img{display:block;width:100%;height:auto;border-radius:8px;background:var(--trait)}
+.grille .lg{display:block;font-size:14px;line-height:1.35;margin-top:6px}
+.grille .an{display:block;font-size:13px;color:var(--doux);margin-top:2px}
+@media (max-width:560px){.grille{columns:2;column-gap:10px}.grille .lg{font-size:13px}}
+ul.onu{list-style:none;margin:0;padding:0;border-top:2px solid var(--encre)}
+.onu li{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--trait)}
+.onu b{font-weight:650;font-stretch:88%;font-size:18px}
+.onu span{display:block;color:var(--doux);font-size:14px}
+.onu a{font-weight:600;color:var(--st);white-space:nowrap}
+.encadre{background:var(--carte);border:1px solid var(--trait);border-radius:var(--rayon);padding:16px 18px;margin-top:18px;max-width:70ch}
+.encadre p{margin:0 0 8px}.encadre p:last-child{margin:0}
+.encadre a{color:var(--st);font-weight:600}
+#vue{position:fixed;inset:0;z-index:20;background:rgba(8,20,16,.94);display:none;flex-direction:column;color:#F4F6F3}
+#vue.ouvert{display:flex}
+#vue .haut{display:flex;justify-content:flex-end;gap:8px;padding:10px 12px}
+#vue button{font:600 15px/1 "Archivo",sans-serif;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:10px 14px;cursor:pointer}
+#vue figure{flex:1;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 12px 18px;min-height:0}
+#vue img{max-width:100%;max-height:calc(100vh - 170px);object-fit:contain;border-radius:6px}
+#vue figcaption{max-width:640px;text-align:center;margin-top:12px;font-size:16px;line-height:1.4}
+#vue figcaption small{display:block;color:#B8C7BF;font-size:13px;margin-top:4px}
+</style>
+</head>
+<body>
+<nav class="menu" aria-label="Menu principal"><div class="menu-in"><a class="marque" href="./">Ahmed Sékou Touré</a>
+<ul><li><a class="it" href="./">Bibliothèque</a></li><li><a class="it" href="biographie.html">Biographie</a></li><li><a class="it" href="mediatheque.html" aria-current="page">Médiathèque</a></li><li><a class="it" href="apropos.html">À propos</a></li></ul></div></nav>
+
+<header class="tete-med"><div class="tete-in">
+<h1>Médiathèque</h1>
+<p id="sous">Les photos d'archives et les discours à l'ONU.</p>
+<div class="sauts"><a href="#photos">Photos</a><a href="#onu">Discours à l'ONU</a><a href="#videos">Vidéos</a></div>
+</div></header>
+
+<main>
+<h2 id="photos">Photos</h2>
+<p class="chapo">Touche une photo pour l'agrandir. Les dates suivies de « vers » sont approximatives.</p>
+<div class="cats" id="cats" role="group" aria-label="Choisir une série de photos"></div>
+<div class="grille" id="grille"></div>
+
+<h2 id="onu">Discours à l'ONU</h2>
+<p class="chapo">Comptes rendus officiels de l'Assemblée générale des Nations Unies, transcrits page par page.</p>
+<ul class="onu">
+<li><div><b>5 novembre 1959</b><span>Assemblée générale, 14e session, séance 837</span></div><a href="onu/onu-a-pv-837-5-novembre-1959.txt">Lire</a></li>
+<li><div><b>10 octobre 1960</b><span>Assemblée générale, 15e session, séance 896</span></div><a href="onu/onu-a-pv-896-10-octobre-1960.txt">Lire</a></li>
+<li><div><b>13 octobre 1960</b><span>Assemblée générale, 15e session, séance 903</span></div><a href="onu/onu-a-pv-903-13-octobre-1960.txt">Lire</a></li>
+<li><div><b>9 octobre 1962</b><span>Assemblée générale, 17e session, séance 1148</span></div><a href="onu/onu-a-pv-1148-9-octobre-1962.txt">Lire</a></li>
+<li><div><b>29 juin 1982</b><span>Session extraordinaire sur le désarmement, séance 26 (en anglais)</span></div><a href="onu/onu-a-s-12-pv-26-29-juin-1982-anglais.txt">Lire</a></li>
+</ul>
+
+<h2 id="videos">Vidéos</h2>
+<div class="encadre">
+<p><b>Discours à l'ONU du 9 octobre 1962.</b> La vidéo (5 minutes) est conservée par la photothèque et vidéothèque des Nations Unies. <a href="https://media.un.org/avlibrary/en/asset/d253/d2539550">Voir la fiche de l'ONU</a></p>
+<p>D'autres films d'archives rejoindront cette page quand leurs droits de diffusion seront réglés.</p>
+</div>
+</main>
+<footer class="pied"><span>Un travail de L'Atelier Solidaire, Conakry, Guinée. Photos : © Getty Images.</span><a href="apropos.html">À propos du projet</a></footer>
+
+<div id="vue" role="dialog" aria-modal="true" aria-label="Photo agrandie">
+<div class="haut"><button id="prec" aria-label="Photo précédente">‹</button><button id="suiv" aria-label="Photo suivante">›</button><button id="fermer">Fermer</button></div>
+<figure><img id="vimg" alt=""><figcaption id="vlg"></figcaption></figure>
+</div>
+<script>
+const CATS={portraits:"Portraits",voyages:"Voyages et visites",afrique:"Afrique",guinee:"En Guinée",famille:"Famille"};
+const P=[
+["p_portrait_boubou","Portrait officiel en boubou","vers 1960","portraits"],
+["p_portrait_micro","Au micro","vers 1959","portraits"],
+["p_poing","Le poing levé, pendant un discours","","portraits"],
+["p_portrait_assis","Portrait officiel, au début de sa présidence","vers 1959","portraits"],
+["p_souriant_micro","Conférence de presse","vers 1970","portraits"],
+["p_portrait_debout","À son bureau, devant son portrait officiel","","portraits"],
+["p_independance58","Lecture et signature d'un document, devant les micros","1958","portraits"],
+["p_reunion59","Réunion de travail du gouvernement","février 1959","portraits"],
+["p_washington_embassy","À l'ambassade de Guinée à Washington","","voyages"],
+["p_kennedy_car","Avec John F. Kennedy, Washington","1962","voyages"],
+["p_reagan","Avec Ronald Reagan, Maison-Blanche","1982","voyages"],
+["p_mitterrand","Avec François Mitterrand","1982","voyages"],
+["p_nehru","Avec Jawaharlal Nehru, Premier ministre de l'Inde","1959","voyages"],
+["p_hussein","Avec le roi Hussein de Jordanie","1964","voyages"],
+["p_londres_garde","Revue de la garde d'honneur, aéroport de Londres","novembre 1959","voyages"],
+["p_us_nuit","Arrivée aux États-Unis, de nuit","1959","voyages"],
+["p_us_assis","Pendant la visite aux États-Unis","1959","voyages"],
+["p_us_visit","Il serre la main d'un enfant, aux États-Unis","1959","voyages"],
+["p_enfant","Remise d'un diplôme honorifique, aux États-Unis","1959","voyages"],
+["p_diplome1","Cérémonie au North Carolina College","1959","voyages"],
+["p_hodges","Dîner officiel","","voyages"],
+["p_livre","Il signe un livre d'or","","voyages"],
+["p_delegation_paris","Délégation guinéenne, réunion officielle à Paris","1958","voyages"],
+["p_nasser","Avec Gamal Abdel Nasser","vers 1965","afrique"],
+["p_senghor","Avec Léopold Sédar Senghor, au Sénégal","mai 1963","afrique"],
+["p_castro_havane","Avec Fidel Castro","vers 1960","afrique"],
+["p_signature","Cérémonie de signature d'un accord","vers 1963","afrique"],
+["p_timbres","Timbres de la République de Guinée, série « Afrique en marche »","vers 1965","afrique"],
+["p_tapis_rouge","Revue des troupes sur le tapis rouge, Conakry","vers 1979","guinee"],
+["p_castro_conakry","Avec Fidel Castro, revue militaire à Conakry","1972","guinee"],
+["p_giscard_face","Avec Valéry Giscard d'Estaing","1978","guinee"],
+["p_giscard_baiser","Accueil de Valéry Giscard d'Estaing","1978","guinee"],
+["p_giscard_cadeau","Accueil de Valéry Giscard d'Estaing, remise d'un cadeau","1978","guinee"],
+["p_giscard_portrait","Valéry Giscard d'Estaing parle devant le portrait de Sékou Touré","1978","guinee"],
+["p_juancarlos_avion","Accueil du roi Juan Carlos d'Espagne à Conakry","1979","guinee"],
+["p_juancarlos_diner","Dîner avec le roi Juan Carlos et la reine Sofia","1979","guinee"],
+["p_discours_juancarlos","Discours devant le roi et la reine d'Espagne, Conakry","1979","guinee"],
+["p_pionniers","Brigade nationale des Pionniers de Guinée","vers 1980","guinee"],
+["p_horoya","Soldats lisant Horoya, qui annonce la mort du président","mars 1984","guinee"],
+["p_andree","Hadja Andrée Touré","1959","famille"],
+["p_andree_couple","Avec Andrée Touré, en visite officielle","vers 1960","famille"],
+["p_andree_londres","Avec Andrée Touré, à Londres","novembre 1959","famille"],
+["p_londres_hotel","Sortie du Claridge's Hotel, Londres","novembre 1959","famille"]];
+const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let cat="",vus=[],cur=0;
+const quand=p=>p[2];
+function grille(){vus=P.filter(p=>!cat||p[3]===cat);const g=$("grille");g.textContent="";
+  vus.forEach((p,i)=>{const b=el("button");const im=el("img");im.src="photos/"+p[0]+".jpg";im.alt=p[1];im.loading="lazy";
+    b.append(im,el("span","lg",p[1]));if(p[2])b.append(el("span","an",p[2]));b.onclick=()=>ouvre(i);g.append(b)});
+  document.querySelectorAll(".cat").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===cat))}
+let avant=null;
+function ouvre(i){cur=(i+vus.length)%vus.length;const p=vus[cur];$("vimg").src="photos/"+p[0]+".jpg";$("vimg").alt=p[1];
+  const f=$("vlg");f.textContent=p[1];f.append(el("small",null,(p[2]?p[2]+". ":"")+"© Getty Images. Photo "+(cur+1)+" sur "+vus.length));
+  if(!$("vue").classList.contains("ouvert")){avant=document.activeElement;$("vue").classList.add("ouvert");document.body.style.overflow="hidden";$("fermer").focus()}}
+function ferme(){$("vue").classList.remove("ouvert");document.body.style.overflow="";if(avant)avant.focus()}
+const tous=el("button","cat");tous.dataset.c="";tous.append("Toutes",el("small",null,P.length));tous.onclick=()=>{cat="";grille()};$("cats").append(tous);
+for(const k in CATS){const n=P.filter(p=>p[3]===k).length,b=el("button","cat");b.dataset.c=k;b.append(CATS[k],el("small",null,n));b.onclick=()=>{cat=k;grille()};$("cats").append(b)}
+$("sous").textContent=P.length+" photos d'archives et 5 discours à l'ONU.";
+$("prec").onclick=()=>ouvre(cur-1);$("suiv").onclick=()=>ouvre(cur+1);$("fermer").onclick=ferme;
+$("vue").onclick=e=>{if(e.target.id==="vue"||e.target.tagName==="FIGURE")ferme()};
+addEventListener("keydown",e=>{if(!$("vue").classList.contains("ouvert"))return;if(e.key==="Escape")ferme();if(e.key==="ArrowLeft")ouvre(cur-1);if(e.key==="ArrowRight")ouvre(cur+1)});
+let x0=null;$("vue").addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
+$("vue").addEventListener("touchend",e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)ouvre(cur+(d<0?1:-1));x0=null});
+grille();
+</script>
+</body>
+</html>

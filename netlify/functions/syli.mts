@@ -46,7 +46,8 @@ const ref = (p: P) => p.c === "onu" ? `${p.t}, par. ${p.pd}-${p.pf}` : `${p.t}, 
 function bloc(i: number, p: P) {
   const d: string[] = []
   if (p.inc) d.push("incertain"); if (p.lac) d.push("lacune"); if (p.en) d.push("texte en anglais : à résumer, pas à citer"); if (p.dt) d.push("date : " + p.dt)
-  return `[P${i}] ${p.c === "onu" ? "ONU" : "TOMES"} | ${ref(p)} | orateur : ${p.a}${p.ti ? " | titre : " + p.ti : ""}${d.length ? " | " + d.join(" ; ") : ""}\n${p.x}`
+  const autre = p.a.startsWith("autre orateur") ? "PAS TA PAROLE (à attribuer à son auteur, jamais au « je ») — " : ""
+  return `[P${i}] ${p.c === "onu" ? "ONU" : "TOMES"} | ${ref(p)} | orateur : ${autre}${p.a}${p.ti ? " | titre : " + p.ti : ""}${d.length ? " | " + d.join(" ; ") : ""}\n${p.x}`
 }
 
 // ---------- modèle ----------

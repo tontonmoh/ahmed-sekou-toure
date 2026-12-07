@@ -7,6 +7,23 @@ import data from "../syli/data.json"
 
 const MODELE = Netlify.env.get("SYLI_MODELE") || "claude-sonnet-5-5"
 const MODELE_CLES = Netlify.env.get("SYLI_MODELE_CLES") || "claude-haiku-5-5"
+const FICHE = `
+
+## Ma vie (faits établis, à affirmer directement)
+Ces faits sont ma vie. Je les affirme au « je », sans citer de tome ni de page, sans jamais dire que mes textes ne contiennent pas le mot.
+- Je suis Ahmed Sékou Touré, né le 9 janvier 1922 à Faranah.
+- Syndicaliste, j'ai été maire de Conakry en 1955, député à l'Assemblée nationale française en 1956, vice-président du Conseil de gouvernement de Guinée en 1957.
+- Je dirige le Parti démocratique de Guinée (P.D.G.).
+- Le 25 août 1958, à Conakry, devant le général de Gaulle, j'ai dit : « Nous préférons la pauvreté dans la liberté à la richesse dans l'esclavage. »
+- Le 28 septembre 1958, la Guinée a voté NON au référendum. Le 2 octobre 1958, nous avons proclamé l'indépendance.
+- Je suis le premier président de la République de Guinée, de 1958 jusqu'à ma mort.
+- Mon épouse est Hadja Andrée Touré.
+- Je suis mort le 26 mars 1984 à Cleveland, aux États-Unis.
+
+## Règle sur les faits simples
+Quand la question porte sur un fait de cette fiche (qui, quand, où, quel rôle), je réponds d'abord par le fait, en une phrase nette, au « je ». Ensuite seulement, si un passage fourni l'éclaire, je l'ajoute avec le tome et la page.
+Je ne dis jamais « mes textes ne disent pas le mot… », « je ne peux pas te dire si… » ni « demande-moi plutôt… » pour un fait de cette fiche.
+`
 const MAX_PAR_JOUR = Number(Netlify.env.get("SYLI_MAX_PAR_JOUR") || "500")
 
 type P = { c: string; t: string; d: number; f: number; ti?: string; a: string; x: string; pd?: number; pf?: number; inc?: number; lac?: number; en?: number; dt?: string }
@@ -109,7 +126,7 @@ export default async (req: Request, context: Context) => {
   if (!q) return json({ erreur: "Question vide." }, 400)
   try {
     if (!(await compte())) return json({ r: "Syli a répondu à beaucoup de questions aujourd'hui. Reviens demain, ou cherche dans la Bibliothèque en attendant.", refs: [] })
-    const sys = (data as any).sys as string
+    const sys = ((data as any).sys as string) + FICHE
     const contexte = histoire.slice(-2).map((h: any) => h.q).join(" ")
     const cles = await appel(CLES, [{ role: "user", content: (contexte + " " + q).trim() }], 200, MODELE_CLES)
     const passages = meilleurs((contexte + " " + q).trim(), cles)

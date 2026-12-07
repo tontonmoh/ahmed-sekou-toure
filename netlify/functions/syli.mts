@@ -125,7 +125,14 @@ export default async (req: Request, context: Context) => {
       fautes = [...controle(rep, sources, libres), ...controlePages(rep, passages, sys)]
       if (fautes.length) rep = "Je n'ai pas pu vérifier ma réponse mot pour mot dans mes textes. Pose ta question autrement, ou demande un sujet précis."
     }
-    return json({ r: rep, refs: passages.map(p => ({ ref: ref(p), orateur: p.a })) })
+    const refs = passages.map(p => ({ ref: ref(p), orateur: p.a }))
+    // Archive anonyme (sans IP, sans nom) pour comprendre les centres d'intérêt des lecteurs
+    try {
+      const now = new Date(); const cle = now.toISOString().slice(0, 10) + "/" + now.getTime() + "-" + Math.random().toString(36).slice(2, 8)
+      const p = getStore("syli-archive").setJSON(cle, { t: now.toISOString(), q, r: rep, cles: cles.trim(), refs: refs.map(x => x.ref), suite: histoire.length })
+      if (context && typeof (context as any).waitUntil === "function") (context as any).waitUntil(p); else await p
+    } catch (e) { console.log("archive", String(e)) }
+    return json({ r: rep, refs })
   } catch (e) {
     console.log("syli erreur", String(e))
     return json({ r: "Syli est indisponible pour le moment. Réessaie dans quelques minutes.", refs: [] }, 200)

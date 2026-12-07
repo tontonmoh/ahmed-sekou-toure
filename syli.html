@@ -26,6 +26,9 @@ main{max-width:760px;margin:auto;padding:20px 16px 150px}
 .sources{align-self:flex-start;max-width:92%;font-size:13px;color:var(--doux);margin-top:-6px;padding-left:4px}
 .sources summary{cursor:pointer;font-weight:600}
 .sources ul{margin:6px 0 0;padding-left:18px}
+.outils{align-self:flex-start;display:flex;gap:8px;margin-top:-6px}
+.outil{font:600 13px/1 "Archivo",sans-serif;padding:7px 11px;border-radius:999px;border:1px solid var(--trait);background:var(--carte);color:var(--encre);cursor:pointer}
+#exporter{display:block;margin:20px auto 0;font:600 14px/1 "Archivo",sans-serif;padding:10px 16px;border-radius:999px;border:1px solid var(--trait);background:transparent;color:var(--encre);cursor:pointer}
 .saisie{position:fixed;left:0;right:0;bottom:0;background:var(--papier);border-top:1px solid var(--trait);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
 .saisie form{max-width:760px;margin:auto;display:flex;gap:8px;background:var(--carte);border:1px solid var(--trait);border-radius:999px;padding:5px 5px 5px 18px}
 .saisie input{flex:1;min-width:0;border:0;background:transparent;font:400 17px "Archivo",sans-serif;color:var(--encre);outline:none}
@@ -41,7 +44,7 @@ main{max-width:760px;margin:auto;padding:20px 16px 150px}
 <header class="tete-sy"><div class="tete-in">
 <h1>Syli</h1>
 <p>Syli fait parler les écrits d'Ahmed Sékou Touré. Pose ta question : il te répond avec ses mots, le tome et la page.</p>
-<p class="avert">Les phrases entre guillemets sont ses mots exacts. Le reste reprend ses idées, telles qu'il les a écrites.</p>
+<p class="avert">Les phrases entre guillemets sont ses mots exacts. Le reste reprend ses idées, telles qu'il les a écrites. Les questions et les réponses sont conservées sans nom ni numéro, pour comprendre ce qui intéresse les lecteurs.</p>
 </div></header>
 
 <main>
@@ -52,6 +55,7 @@ main{max-width:760px;margin:auto;padding:20px 16px 150px}
 <button class="idee">C'est quoi l'unité africaine pour toi ?</button>
 </div>
 <div id="fil" aria-live="polite"></div>
+<button id="exporter" hidden>Télécharger la conversation</button>
 </main>
 
 <div class="saisie">
@@ -60,17 +64,24 @@ main{max-width:760px;margin:auto;padding:20px 16px 150px}
 </div>
 <script>
 const fil=document.getElementById("fil"),q=document.getElementById("q"),go=document.getElementById("go");
-const histoire=[];
+const histoire=[];const journal=[];
 function bulle(cl,t){const d=document.createElement("div");d.className="bulle "+cl;d.textContent=t;fil.append(d);d.scrollIntoView({block:"end",behavior:"smooth"});return d}
 function sources(refs){if(!refs||!refs.length)return;const d=document.createElement("details");d.className="sources";const s=document.createElement("summary");s.textContent="Passages lus par Syli ("+refs.length+")";const ul=document.createElement("ul");
  refs.forEach(r=>{const li=document.createElement("li");li.textContent=r.ref+(r.orateur&&!/^(Ahmed )?Sékou Touré$/.test(r.orateur)?" — "+r.orateur:"");ul.append(li)});d.append(s,ul);fil.append(d)}
+function outils(rep,refs){const o=document.createElement("div");o.className="outils";const b=document.createElement("button");b.className="outil";b.textContent="Copier";
+ b.onclick=async()=>{const txt=rep+(refs&&refs.length?"\n\nPassages : "+refs.map(x=>x.ref).join(" ; "):"")+"\n\nSyli — sekoutoure.guide";try{await navigator.clipboard.writeText(txt);b.textContent="Copié"}catch(e){b.textContent="Copie impossible"}setTimeout(()=>b.textContent="Copier",2000)};o.append(b);fil.append(o)}
+function exporter(){const l=["Conversation avec Syli — la voix des écrits d'Ahmed Sékou Touré","sekoutoure.guide — "+new Date().toLocaleString("fr-FR"),"Les phrases entre guillemets sont ses mots exacts ; le reste reprend ses idées.",""];
+ journal.forEach((e,i)=>{l.push("Question "+(i+1)+" : "+e.q,"","Syli : "+e.r,"");if(e.refs.length)l.push("Passages lus : "+e.refs.join(" ; "),"");l.push("---","")});
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([l.join("\n")],{type:"text/plain;charset=utf-8"}));a.download="conversation-syli.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 async function demande(t){t=t.trim();if(!t||go.disabled)return;document.getElementById("idees").hidden=true;q.value="";bulle("moi",t);
  const w=bulle("lui attente","Syli cherche dans les textes…");go.disabled=true;
  try{const r=await fetch("/api/syli",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({q:t,h:histoire.slice(-3)})});
   if(r.status===429){w.textContent="Trop de questions d'un coup. Attends une minute et réessaie.";return}
-  const d=await r.json();w.className="bulle lui";w.textContent=d.r||d.erreur||"Pas de réponse.";sources(d.refs);if(d.r)histoire.push({q:t,r:d.r})}
+  const d=await r.json();w.className="bulle lui";w.textContent=d.r||d.erreur||"Pas de réponse.";sources(d.refs);
+  if(d.r){histoire.push({q:t,r:d.r});journal.push({q:t,r:d.r,refs:(d.refs||[]).map(x=>x.ref)});outils(d.r,d.refs);document.getElementById("exporter").hidden=false}}
  catch(e){w.textContent="Syli n'est pas joignable pour le moment. Réessaie plus tard."}
  finally{go.disabled=false;q.focus()}}
+document.getElementById("exporter").onclick=exporter;
 document.getElementById("f").onsubmit=e=>{e.preventDefault();demande(q.value)};
 document.querySelectorAll(".idee").forEach(b=>b.onclick=()=>demande(b.textContent));
 </script>

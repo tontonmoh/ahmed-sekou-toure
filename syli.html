@@ -7,10 +7,12 @@
 <meta name="description" content="Pose une question à Syli sur les écrits d'Ahmed Sékou Touré : réponse courte, avec le tome et la page.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="commun.css?v=2026-12-06c">
+<link rel="icon" href="syli-elephant.svg" type="image/svg+xml">
+<link rel="stylesheet" href="commun.css?v=2026-12-07a">
 <style>
 .tete-sy{background:var(--nuit);color:#F4F6F3}
 .tete-in{max-width:760px;margin:auto;padding:32px 16px 24px}
+.h1-ico{display:inline-grid;place-items:center;width:.9em;height:.9em;border-radius:.2em;background:var(--jaune);margin-right:.18em;vertical-align:-.05em}.h1-ico img{width:70%;height:auto}
 .tete-sy h1{font:800 clamp(56px,13vw,112px)/.86 "Archivo",sans-serif;font-stretch:62%;margin:0 0 12px}
 .tete-sy p{font-size:clamp(17px,2.4vw,20px);color:#D9E4DE;margin:0;max-width:44ch}
 .tete-sy p.avert{font-size:14px;color:#B8C7BF;margin-top:12px;max-width:60ch}
@@ -42,7 +44,7 @@ main{max-width:760px;margin:auto;padding:20px 16px 150px}
 <ul><li><a class="it" href="bibliotheque.html">Bibliothèque</a></li><li><a class="it" href="syli.html" aria-current="page">Syli</a></li><li><a class="it" href="biographie.html">Biographie</a></li><li><a class="it" href="mediatheque.html">Médiathèque</a></li><li><a class="it" href="apropos.html">À propos</a></li></ul></div></nav>
 
 <header class="tete-sy"><div class="tete-in">
-<h1>Syli</h1>
+<h1><span class="h1-ico"><img src="syli-elephant.svg" alt="" width="72" height="72"></span>Syli</h1>
 <p>Syli fait parler les écrits d'Ahmed Sékou Touré. Pose ta question : il te répond avec ses mots, le tome et la page.</p>
 <p class="avert">Les phrases entre guillemets sont ses mots exacts. Le reste reprend ses idées, telles qu'il les a écrites. Les questions et les réponses sont conservées sans nom ni numéro, pour comprendre ce qui intéresse les lecteurs.</p>
 </div></header>
@@ -84,6 +86,7 @@ async function demande(t){t=t.trim();if(!t||go.disabled)return;document.getEleme
 document.getElementById("exporter").onclick=exporter;
 document.getElementById("f").onsubmit=e=>{e.preventDefault();demande(q.value)};
 document.querySelectorAll(".idee").forEach(b=>b.onclick=()=>demande(b.textContent));
+const q0=new URLSearchParams(location.search).get("q");if(q0){history.replaceState(null,"","syli.html");demande(q0)}
 </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Site + Syli sur Netlify. Le site est copié dans dist/ (sans les fichiers internes de Syli).
 [build]
-  command = "mkdir -p dist && cp -r *.html commun.css textes.json lecture onu photos dist/"
+  command = "mkdir -p dist && cp -r *.html *.svg commun.css textes.json lecture onu photos dist/"
   publish = "dist"
 
 [functions]

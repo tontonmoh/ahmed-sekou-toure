@@ -8,18 +8,25 @@
 <script>if(location.hash.length>1)location.replace("bibliotheque.html"+location.hash)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="commun.css?v=2026-12-06d">
+<link rel="stylesheet" href="commun.css?v=2026-12-07a">
 <style>
 html,body{height:100%}
 body{background:var(--nuit);color:#F4F6F3;display:flex;flex-direction:column;min-height:100vh;overflow-x:hidden}
 .menu{border-bottom-color:transparent}
 .scene{flex:1;position:relative;display:flex;align-items:center;overflow:hidden}
 .scene-in{max-width:960px;width:100%;margin:auto;padding:24px 16px 56px;position:relative}
-.scene img{position:absolute;right:-60px;bottom:0;height:min(88vh,640px);width:auto;filter:grayscale(1) contrast(1.15);mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to bottom,#000 70%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to bottom,#000 70%,transparent);mask-composite:intersect;pointer-events:none}
-@media (min-width:900px){.scene img{right:calc(50% - 560px)}}
-@media (prefers-color-scheme:dark){.scene img{mix-blend-mode:normal;filter:grayscale(1) brightness(.7);opacity:.45}}
+.scene>img{position:absolute;right:-60px;bottom:0;height:min(88vh,640px);width:auto;filter:grayscale(1) contrast(1.15);mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to bottom,#000 70%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to bottom,#000 70%,transparent);mask-composite:intersect;pointer-events:none}
+@media (min-width:900px){.scene>img{right:calc(50% - 560px)}}
+@media (prefers-color-scheme:dark){.scene>img{mix-blend-mode:normal;filter:grayscale(1) brightness(.7);opacity:.45}}
 h1{font:800 clamp(72px,19vw,176px)/.84 "Archivo",sans-serif;font-stretch:62%;margin:0 0 22px;position:relative}
 .accroche{position:relative;font:600 clamp(22px,3.6vw,32px)/1.15 "Archivo",sans-serif;font-stretch:82%;margin:0;max-width:22ch}
+.syli-bloc{position:relative;margin:30px 0 0;max-width:560px;background:var(--jaune);color:#18241F;border-radius:20px;padding:16px;display:grid;grid-template-columns:56px 1fr;gap:12px 14px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.syli-ico{width:56px;height:56px;border-radius:16px;background:#18241F1A;display:grid;place-items:center}
+.syli-txt strong{display:block;font:800 24px/1 "Archivo",sans-serif;font-stretch:78%}
+.syli-txt span{display:block;font-size:14px;line-height:1.35;margin-top:4px}
+.syli-champ{grid-column:1/-1;display:flex;gap:6px;background:#fff;border-radius:999px;padding:5px 5px 5px 16px}
+.syli-champ input{flex:1;min-width:0;border:0;outline:none;font:400 16px "Archivo",sans-serif;color:#18241F;background:transparent}
+.syli-champ button{border:0;border-radius:999px;background:#18241F;color:#F2C230;font:700 15px/1 "Archivo",sans-serif;padding:11px 16px;cursor:pointer}
 .pied-acc{position:relative;max-width:960px;width:100%;margin:0 auto;padding:0 16px 22px;color:#B8C7BF;font-size:13px}
 </style>
 </head>
@@ -31,6 +38,12 @@ h1{font:800 clamp(72px,19vw,176px)/.84 "Archivo",sans-serif;font-stretch:62%;mar
 <div class="scene-in">
 <h1>Ahmed<br>Sékou<br>Touré</h1>
 <p class="accroche">Un patrimoine africain en héritage.</p>
+<form class="syli-bloc" action="syli.html" method="get">
+<span class="syli-ico" aria-hidden="true"><img src="syli-elephant.svg" alt="" width="44" height="44"></span>
+<div class="syli-txt"><strong>Demande à Syli</strong><span>La voix de ses écrits. Il te répond avec ses mots, le tome et la page.</span></div>
+<label for="sq" style="position:absolute;left:-9999px">Ta question à Syli</label>
+<div class="syli-champ"><input id="sq" name="q" placeholder="Que dis-tu de l'école ?" autocomplete="off" maxlength="600"><button>Demander</button></div>
+</form>
 </div>
 </main>
 <p class="pied-acc">L'Atelier Solidaire, Conakry, Guinée. Photo : Getty Images.</p>

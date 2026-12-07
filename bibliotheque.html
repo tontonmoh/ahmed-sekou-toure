@@ -90,6 +90,17 @@ footer{color:var(--doux);font-size:14px;margin-top:48px;padding-top:16px;border-
 .bas{max-width:640px;margin:20px auto 0}
 #info{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--encre);color:var(--papier);padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
 #info.vu{opacity:1}
+.livres{padding:22px 0 8px}
+.livres h2{margin:0 0 6px}
+.livres>p{margin:0 0 16px;color:var(--doux)}
+.livres h3{font:700 20px/1.1 "Archivo",sans-serif;font-stretch:78%;margin:30px 0 12px}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.livre{display:flex;flex-direction:column;gap:6px;min-height:120px;text-align:left;background:var(--carte);border:1px solid var(--trait);border-left:6px solid var(--nuit);border-radius:var(--rayon);padding:14px 16px;font:inherit;color:inherit;cursor:pointer}
+.livre:hover{border-color:var(--st);border-left-color:var(--jaune)}
+.livre .num{font:800 15px/1 "Archivo",sans-serif;font-stretch:80%;color:var(--st)}
+.livre .nom{font:700 19px/1.15 "Archivo",sans-serif;font-stretch:82%;overflow-wrap:anywhere}
+.livre small{margin-top:auto;color:var(--doux);font-size:13px}
+.livre.sans{border-left-color:var(--trait)}
 :focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
 .recherche input:focus-visible{outline:none}
 </style>
@@ -125,6 +136,7 @@ footer{color:var(--doux);font-size:14px;margin-top:48px;padding-top:16px;border-
 <button class="btn" id="selbtn" aria-pressed="false">Ma sélection (<span id="nsel">0</span>)</button>
 <button class="btn" id="raz">Tout effacer</button>
 </div>
+<section class="livres" id="livres"><h2>Les livres</h2><p>Choisis un livre pour voir ses textes et les lire.</p><div class="grille" id="grille"></div><h3>Autres livres</h3><div class="grille" id="grille2"></div></section>
 <div id="compte" aria-live="polite"><span id="nb">Chargement…</span><span><button class="lien" id="partage">Copier le lien de cette recherche</button> <button class="lien" id="toutes" hidden>Copier toutes les références</button></span></div>
 <ul id="liste"></ul>
 <button class="btn" id="plus" hidden style="margin:18px 0">Afficher la suite</button>
@@ -156,6 +168,9 @@ footer{color:var(--doux);font-size:14px;margin-top:48px;padding-top:16px;border-
 
 const VERSION="2026-12-06";
 const G={st:"Sékou Touré",autre:"Autre orateur",ns:"Non signé",doc:"Document"},COUL={st:"var(--st)",autre:"var(--autre)",ns:"var(--ns)",doc:"var(--doc)"};
+const NUM={"Des États-Unis d'Afrique":25,"L'Afrique en marche":10,"Pour une économie populaire et révolutionnaire":20,"Le pouvoir populaire":16};
+function livre(i){const nm=D.tomes[i],m=nm.match(/^Tome (\d+) — (.*)$/);return m?{n:+m[1],t:m[2]}:{n:NUM[nm]||0,t:nm}}
+const nomLivre=i=>{const l=livre(i);return (l.n?"Tome "+l.n+" — ":"")+l.t};
 const sa=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const $=id=>document.getElementById(id),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 let D=null,vu=60,E={q:"",tome:"",qui:"",forme:"",tri:"",theme:"",sel:false,o:""},SEL=new Set();
@@ -185,7 +200,7 @@ function resultats(){const mots=sa(E.q).split(/\s+/).filter(Boolean);
   return [R,mots]}
 function fiche(x){const f=el("div","fiche"),dl=el("dl");
   const lig=(a,b)=>{dl.append(el("dt",null,a),el("dd",null,b))};
-  lig("Livre",D.tomes[x[0]]);lig("Pages",pages(x[2],x[3]));lig("Qui parle",G[x[4]]+(x[5]?" : "+x[5]:""));if(x[6])lig("Date",x[6]);if(x[8]>=0)lig("Genre",D.formes[x[8]]);
+  lig("Livre",nomLivre(x[0]));lig("Pages",pages(x[2],x[3]));lig("Qui parle",G[x[4]]+(x[5]?" : "+x[5]:""));if(x[6])lig("Date",x[6]);if(x[8]>=0)lig("Genre",D.formes[x[8]]);
   f.append(dl);if(x[7].length){const s=el("div");s.style.marginBottom="12px";x[7].forEach(i=>s.append(el("span","etiq",D.themes[i])));f.append(s)}
   f.append(el("p","ref",reference(x)));const a=el("div","actions");
   const b1=el("button","btn","Copier la référence");b1.onclick=()=>copie(reference(x),"Référence copiée");
@@ -204,21 +219,22 @@ function blocTexte(i,txt){const x=D.textes[i],w=document.createDocumentFragment(
 async function charge(i){const r=await fetch("lecture/"+i+".txt?v="+VERSION);if(!r.ok)throw 0;return r.text()}
 function suivant(i){const t=D.textes[i];for(let k=i+1;k<D.textes.length;k++){if(D.textes[k][0]!==t[0])return -1;if(D.textes[k][10])return k}return -1}
 async function lire(x){const i=D.textes.indexOf(x);$("texte").textContent="";$("texte").style.setProperty("--taille",TAILLE+"px");
-  $("ltitre").textContent=D.tomes[x[0]];$("lecteur").classList.add("ouvert");document.body.style.overflow="hidden";
+  $("ltitre").textContent=nomLivre(x[0]);$("lecteur").classList.add("ouvert");document.body.style.overflow="hidden";
   try{LI={i,fin:i,qui:""};let t=await charge(i);blocTexte(i,t);let mots=t.split(/\s+/).length,k;while(mots<150&&(k=suivant(LI.fin))>=0){t=await charge(k);blocTexte(k,t);LI.fin=k;mots+=t.split(/\s+/).length}$("suite").hidden=suivant(LI.fin)<0;$("corps").scrollTop=0;$("fermer").focus()}
   catch(e){$("texte").append(el("p",null,"Le texte n'a pas pu être chargé. Vérifie ta connexion et réessaie."))}}
 function rendu(){const[R,mots]=resultats();ecritHash();
   const actif=E.q||E.tome||E.qui||E.forme!==""||E.theme!==""||E.sel||E.tri;
-  $("nb").textContent=R.length+(R.length>1?" textes":" texte")+(E.sel?" dans ta sélection":actif?" trouvés":" dans la table");
+  $("livres").hidden=!!actif;["compte","liste"].forEach(k=>$(k).hidden=!actif);
+  $("nb").textContent=(E.tome!==""?nomLivre(+E.tome)+" : ":"")+R.length+(R.length>1?" textes":" texte")+(E.sel?" dans ta sélection":E.tome!==""&&!E.q&&!E.qui&&E.forme===""&&E.theme===""?"":" trouvés");
   $("toutes").hidden=!R.length||R.length>200;$("raz").hidden=!actif;
   const ul=$("liste");ul.textContent="";
   if(!R.length){const v=el("li","vide");v.append(E.sel?"Ta sélection est vide. Ouvre un texte et choisis « Garder dans ma sélection ».":"Aucun texte ne correspond. Essaie un mot plus court, un autre sujet, ou efface les filtres.");ul.append(v)}
   R.slice(0,vu).forEach(x=>{const li=el("li","t"),b=el("button","tete");b.setAttribute("aria-expanded",E.o===x.k);
     const t=el("div","titre");surligne(t,x[1],mots);const m=el("div","meta"),q=el("span","qui "+x[4],G[x[4]]+(x[5]?" : "+x[5]:""));
-    m.append(q,el("span",null,D.tomes[x[0]]),el("span",null,pages(x[2],x[3])));if(x[9])m.append(el("span",null,String(x[9])));if(SEL.has(x.k))m.append(el("span",null,"Gardé"));b.append(t,m);li.append(b);
+    m.append(q,el("span",null,nomLivre(x[0])),el("span",null,pages(x[2],x[3])));if(x[9])m.append(el("span",null,String(x[9])));if(SEL.has(x.k))m.append(el("span",null,"Gardé"));b.append(t,m);li.append(b);
     if(E.o===x.k){li.append(fiche(x));li.id="ouvert"}
     b.onclick=()=>{E.o=E.o===x.k?"":x.k;rendu()};ul.append(li)});
-  $("plus").hidden=R.length<=vu}
+  $("plus").hidden=!actif||R.length<=vu}
 function change(k,v){E[k]=v;E.o="";vu=60;versChamps();rendu()}
 fetch("textes.json?v="+VERSION).then(r=>r.json()).then(d=>{if(!d.themes)throw 0;D=d;
   d.textes.forEach(x=>{x.k=cle(x);x.r=sa(x[1]+" "+d.tomes[x[0]]+" "+x[5]+" "+x[6]+" "+G[x[4]])});
@@ -227,7 +243,11 @@ fetch("textes.json?v="+VERSION).then(r=>r.json()).then(d=>{if(!d.themes)throw 0;
   for(const k in n){const i=el("i");i.style.cssText="width:"+(100*n[k]/T)+"%;background:"+COUL[k];$("part").append(i);const l=el("span");const c=el("i");c.style.background=COUL[k];l.append(c,G[k]+" : "+n[k]);$("legende").append(l)}
   const ct=d.themes.map(()=>0);d.textes.forEach(x=>x[7].forEach(i=>ct[i]++));
   d.themes.forEach((nom,i)=>{const b=el("button","puce");b.dataset.i=String(i);b.className="theme";b.append(nom,el("small",null,ct[i]));b.setAttribute("aria-pressed","false");b.onclick=()=>{change("theme",E.theme===String(i)?"":String(i));$("compte").scrollIntoView()};$("themes").append(b)});
-  d.tomes.map((nm,i)=>[nm,i]).sort((a,b)=>a[0].localeCompare(b[0],"fr",{numeric:true})).forEach(([nm,i])=>$("tome").add(new Option(nm,i)));
+  const nbT=d.tomes.map(()=>0);d.textes.forEach(x=>nbT[x[0]]++);
+  const ordre=d.tomes.map((nm,i)=>i).sort((a,b)=>{const A=livre(a),B=livre(b);return (A.n||999)-(B.n||999)||A.t.localeCompare(B.t,"fr")});
+  ordre.forEach(i=>{$("tome").add(new Option(nomLivre(i),i));const l=livre(i),b=el("button","livre"+(l.n?"":" sans"));
+    if(l.n)b.append(el("span","num","Tome "+l.n));b.append(el("span","nom",l.t),el("small",null,nbT[i]+(nbT[i]>1?" textes":" texte")));
+    b.onclick=()=>{change("tome",String(i));$("compte").scrollIntoView()};$(l.n?"grille":"grille2").append(b)});
   d.formes.forEach((nm,i)=>$("forme").add(new Option(nm,i)));
   $("q").oninput=e=>change("q",e.target.value);["tome","qui","forme","tri"].forEach(k=>$(k).onchange=e=>change(k,e.target.value));
   $("selbtn").onclick=()=>change("sel",!E.sel);$("plus").onclick=()=>{vu+=120;rendu()};

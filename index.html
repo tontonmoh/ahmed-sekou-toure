@@ -8,17 +8,16 @@
 <script>if(location.hash.length>1)location.replace("bibliotheque.html"+location.hash)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="commun.css?v=2026-12-07a">
+<link rel="stylesheet" href="commun.css?v=2026-12-07b">
 <style>
 html,body{height:100%}
 body{background:var(--nuit);color:#F4F6F3;display:flex;flex-direction:column;min-height:100vh;overflow-x:hidden}
 .menu{border-bottom-color:transparent}
-.scene{flex:1;position:relative;display:flex;align-items:center;overflow:hidden}
+.scene{flex:1;position:relative;display:flex;align-items:center;overflow:hidden;overflow:clip visible}
 .scene-in{max-width:960px;width:100%;margin:auto;padding:24px 16px 56px;position:relative}
 .scene>img{position:absolute;right:-60px;bottom:0;height:min(88vh,640px);width:auto;filter:grayscale(1) contrast(1.15);mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to bottom,#000 70%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 45%),linear-gradient(to bottom,#000 70%,transparent);mask-composite:intersect;pointer-events:none}
 @media (min-width:900px){.scene>img{right:calc(50% - 560px)}}
-@media (prefers-color-scheme:dark){.scene>img{mix-blend-mode:normal;filter:grayscale(1) brightness(.7);opacity:.45}}
-h1{font:800 clamp(72px,19vw,176px)/.84 "Archivo",sans-serif;font-stretch:62%;margin:0 0 22px;position:relative}
+h1{font:800 min(clamp(72px,19vw,176px),17vh)/.84 "Archivo",sans-serif;font-stretch:62%;margin:0 0 22px;position:relative}
 .accroche{position:relative;font:600 clamp(22px,3.6vw,32px)/1.15 "Archivo",sans-serif;font-stretch:82%;margin:0;max-width:22ch}
 .syli-bloc{position:relative;margin:30px 0 0;max-width:560px;background:var(--jaune);color:#18241F;border-radius:20px;padding:16px;display:grid;grid-template-columns:56px 1fr;gap:12px 14px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .syli-ico{width:56px;height:56px;border-radius:16px;background:#18241F1A;display:grid;place-items:center}

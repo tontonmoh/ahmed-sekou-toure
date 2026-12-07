@@ -5,7 +5,8 @@ import type { Config, Context } from "@netlify/functions"
 import { getStore } from "@netlify/blobs"
 import data from "../syli/data.json"
 
-const MODELE = Netlify.env.get("SYLI_MODELE") || "claude-haiku-5-5"
+const MODELE = Netlify.env.get("SYLI_MODELE") || "claude-sonnet-5-5"
+const MODELE_CLES = Netlify.env.get("SYLI_MODELE_CLES") || "claude-haiku-5-5"
 const MAX_PAR_JOUR = Number(Netlify.env.get("SYLI_MAX_PAR_JOUR") || "500")
 
 type P = { c: string; t: string; d: number; f: number; ti?: string; a: string; x: string; pd?: number; pf?: number; inc?: number; lac?: number; en?: number; dt?: string }
@@ -51,12 +52,12 @@ function bloc(i: number, p: P) {
 }
 
 // ---------- modèle ----------
-async function appel(systeme: string, messages: any[], max_tokens = 900): Promise<string> {
+async function appel(systeme: string, messages: any[], max_tokens = 900, modele = MODELE): Promise<string> {
   const cle = (Netlify.env.get("ANTHROPIC_API_KEY") || "").trim().replace(/^["']+|["']+$/g, "").trim(); if (!cle) throw new Error("clé absente")
   if (!cle.startsWith("sk-ant-")) console.log("syli : la clé ne commence pas par sk-ant- (longueur " + cle.length + ")")
   let sansReflexion = true
   for (let essai = 0; essai < 3; essai++) {
-    const corps: any = { model: MODELE, max_tokens: sansReflexion ? max_tokens : max_tokens + 3000, system: [{ type: "text", text: systeme, cache_control: { type: "ephemeral" } }], messages }
+    const corps: any = { model: modele, max_tokens: sansReflexion ? max_tokens : max_tokens + 3000, system: [{ type: "text", text: systeme, cache_control: { type: "ephemeral" } }], messages }
     if (sansReflexion) corps.thinking = { type: "disabled" }
     const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": cle, "anthropic-version": "2023-06-01", "content-type": "application/json" }, body: JSON.stringify(corps) })
     const d: any = await r.json()
@@ -110,7 +111,7 @@ export default async (req: Request, context: Context) => {
     if (!(await compte())) return json({ r: "Syli a répondu à beaucoup de questions aujourd'hui. Reviens demain, ou cherche dans la Bibliothèque en attendant.", refs: [] })
     const sys = (data as any).sys as string
     const contexte = histoire.slice(-2).map((h: any) => h.q).join(" ")
-    const cles = await appel(CLES, [{ role: "user", content: (contexte + " " + q).trim() }], 200)
+    const cles = await appel(CLES, [{ role: "user", content: (contexte + " " + q).trim() }], 200, MODELE_CLES)
     const passages = meilleurs((contexte + " " + q).trim(), cles)
     const msg: any[] = []
     for (const h of histoire) msg.push({ role: "user", content: h.q }, { role: "assistant", content: h.r })

@@ -10,6 +10,8 @@ import syli_app as S
 P = []
 for p in S.charge():
     if p["collection"] == "reserve": continue
+    if p["collection"] != "onu" and (p["attribution"].startswith("texte non signé") or p["attribution"].startswith("document")):
+        p["attribution"] = "Sékou Touré"  # décision de Moh, 07/12/2026
     q = {"c": p["collection"], "t": p["tome"], "d": int(p.get("page_debut") or 0), "f": int(p.get("page_fin") or p.get("page_debut") or 0), "a": p["attribution"], "x": p["texte"]}
     if p.get("titre"): q["ti"] = p["titre"]
     if p["collection"] == "onu": q["pd"], q["pf"] = p.get("par_debut"), p.get("par_fin")

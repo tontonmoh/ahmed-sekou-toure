@@ -13,6 +13,7 @@
 .tete-in{max-width:760px;margin:auto;padding:32px 16px 24px}
 .tete-sy h1{font:800 clamp(56px,13vw,112px)/.86 "Archivo",sans-serif;font-stretch:62%;margin:0 0 12px}
 .tete-sy p{font-size:clamp(17px,2.4vw,20px);color:#D9E4DE;margin:0;max-width:44ch}
+.tete-sy p.avert{font-size:14px;color:#B8C7BF;margin-top:12px;max-width:60ch}
 main{max-width:760px;margin:auto;padding:20px 16px 150px}
 .idees{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
 .idee{font:600 14px/1.2 "Archivo",sans-serif;font-stretch:90%;padding:10px 13px;border-radius:999px;border:1px solid var(--trait);background:var(--carte);color:var(--encre);cursor:pointer;text-align:left}
@@ -39,22 +40,23 @@ main{max-width:760px;margin:auto;padding:20px 16px 150px}
 
 <header class="tete-sy"><div class="tete-in">
 <h1>Syli</h1>
-<p>Pose une question sur les écrits d'Ahmed Sékou Touré. Syli répond court, avec le tome et la page.</p>
+<p>Syli fait parler les écrits d'Ahmed Sékou Touré. Pose ta question : il te répond avec ses mots, le tome et la page.</p>
+<p class="avert">Les phrases entre guillemets sont ses mots exacts. Le reste reprend ses idées, telles qu'il les a écrites.</p>
 </div></header>
 
 <main>
 <div class="idees" id="idees">
-<button class="idee">Que dit-il de l'école ?</button>
-<button class="idee">Pourquoi la Guinée a voté non en 1958 ?</button>
-<button class="idee">Quelle place pour les femmes ?</button>
-<button class="idee">C'est quoi l'unité africaine pour lui ?</button>
+<button class="idee">Que dis-tu de l'école ?</button>
+<button class="idee">Pourquoi as-tu dit non en 1958 ?</button>
+<button class="idee">Quelle place donnes-tu aux femmes ?</button>
+<button class="idee">C'est quoi l'unité africaine pour toi ?</button>
 </div>
 <div id="fil" aria-live="polite"></div>
 </main>
 
 <div class="saisie">
 <form id="f"><label for="q" class="sr" style="position:absolute;left:-9999px">Ta question</label><input id="q" placeholder="Ta question à Syli" autocomplete="off" maxlength="600"><button id="go">Envoyer</button></form>
-<small>Syli peut se tromper. Vérifie toujours le passage dans la Bibliothèque.</small>
+<small>Syli peut se tromper. Vérifie le passage dans la Bibliothèque.</small>
 </div>
 <script>
 const fil=document.getElementById("fil"),q=document.getElementById("q"),go=document.getElementById("go");

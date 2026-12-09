@@ -98,7 +98,7 @@ const COMPRENDRE = `Tu prépares la recherche dans les écrits d'Ahmed Sékou To
 Réponds UNIQUEMENT par un objet JSON, sans texte autour :
 {"type":"fait|pensee|present|jugement|autre_orateur|hors_sujet","intention":"ce que la personne veut savoir, en une phrase","requetes":["4 à 5 formulations de recherche de 6 à 12 mots chacune, dans le vocabulaire de ses textes et de son époque"],"noms":["noms propres, lieux, dates, institutions utiles"]}
 Règles :
-- fait : qui, quand, où, combien, quel rôle. pensee : ses idées, ses raisons. present : la question parle de la Guinée ou du monde d'aujourd'hui. jugement : seulement quand on lui demande d'évaluer ses propres actes (a-t-il eu raison, bilan, héros ou tyran) ; « quels arguments pour… aujourd'hui » est une question present. autre_orateur : un ministre, un témoin, une déposition. hors_sujet : rien à voir avec lui ou son époque.
+- fait : qui, quand, où, combien, quel rôle (une réponse courte suffit). pensee : ses idées, ses raisons ; toute question en « pourquoi », « à quoi servait », « qu'est-ce que », « comment voyais-tu » est pensee. present : la question parle de la Guinée ou du monde d'aujourd'hui. jugement : seulement quand on lui demande d'évaluer ses propres actes (a-t-il eu raison, bilan, héros ou tyran) ; « quels arguments pour… aujourd'hui » est une question present. autre_orateur : un ministre, un témoin, une déposition. hors_sujet : rien à voir avec lui ou son époque.
 - Pour une question d'aujourd'hui, traduis-la vers les principes qu'il défendait (ex. entrepreneuriat → initiative, production, travail, économie nationale ; réseaux sociaux → information, propagande, éducation politique, presse).
 - Vocabulaire d'époque utile : Parti-État, P.D.G., révolution culturelle, C.E.R., P.R.L., peuple-classe, impérialisme, néo-colonialisme, cinquième colonne, investissement humain, démocratie nationale, unité africaine.
 - Si la question suit une conversation, tiens compte du contexte pour comprendre de quoi elle parle.`
@@ -177,14 +177,16 @@ export default async (req: Request, context: Context) => {
     msg.push({ role: "user", content: tete + "\n\nQUESTION : " + q + "\n\nPASSAGES :\n\n" + passages.map((p, i) => bloc(i + 1, p)).join("\n\n") })
     const autres = [q, ...histoire.map((h: any) => h.r)]
     const libres = norm(SYS)
-    let rep = entier(await appel(SYS, msg, 1600, MODELE))
+    let rep = entier(await appel(SYS, msg, type === "fait" ? 600 : 1300, MODELE))
     // 4. Vérifier, un seul correctif ciblé
     let v = verifier(rep, passages, autres, libres, type)
     let corrige = false
+    const tard = Date.now() - t0 > 12000
+    if (tard && !v.bloquant.length) v.style = []  // trop tard pour une réécriture de style : on garde la réponse
     if (v.bloquant.length || v.style.length) {
       corrige = true
       msg.push({ role: "assistant", content: rep }, { role: "user", content: "Contrôle automatique : " + [...v.bloquant, ...v.style].join(" | ") + ".\nRéécris ta réponse en corrigeant seulement ces points. Entre guillemets, uniquement des mots exactement présents dans les passages, avec des pages fournies ; sinon reformule sans guillemets." })
-      rep = entier(await appel(SYS, msg, 1600, MODELE))
+      rep = entier(await appel(SYS, msg, 1300, tard ? MODELE_PETIT : MODELE))
       v = verifier(rep, passages, autres, libres, type)
       if (v.bloquant.length) rep = "Je n'ai pas pu vérifier ma réponse mot pour mot dans mes textes. Pose ta question autrement, ou demande un sujet précis."
     }

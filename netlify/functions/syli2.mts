@@ -16,7 +16,8 @@ type P = { c: string; t: string; d: number; f: number; ti?: string; a: string; x
 // ---------- prompt complet : règles v2 + ma vie + fiches d'aujourd'hui (reprises de la v1) ----------
 const SYS_V1 = (data as any).sys as string
 const i0 = SYS_V1.indexOf("# FICHES AUJOURD'HUI")
-const FICHES = i0 >= 0 ? SYS_V1.slice(i0) : ""
+const i1 = SYS_V1.indexOf("# MODÈLE DE RÉPONSE VALIDÉ")
+const FICHES = i0 >= 0 ? SYS_V1.slice(i0, i1 > i0 ? i1 : undefined) : ""  // fiches d'aujourd'hui et auteurs, sans l'ancien modèle ni l'ancien format (120 mots, listes)
 const MA_VIE = "# MA VIE (faits établis, à affirmer au « je » sans citer de tome)\n" + (faits as any).faits.map((f: string) => "- " + f).join("\n")
 const SYS = PROMPT_V2 + "\n" + MA_VIE + "\n\n" + FICHES
 
@@ -97,7 +98,7 @@ const COMPRENDRE = `Tu prépares la recherche dans les écrits d'Ahmed Sékou To
 Réponds UNIQUEMENT par un objet JSON, sans texte autour :
 {"type":"fait|pensee|present|jugement|autre_orateur|hors_sujet","intention":"ce que la personne veut savoir, en une phrase","requetes":["4 à 5 formulations de recherche de 6 à 12 mots chacune, dans le vocabulaire de ses textes et de son époque"],"noms":["noms propres, lieux, dates, institutions utiles"]}
 Règles :
-- fait : qui, quand, où, combien, quel rôle. pensee : ses idées, ses raisons. present : la question parle de la Guinée ou du monde d'aujourd'hui. jugement : a-t-il eu raison, bilan, héros ou tyran. autre_orateur : un ministre, un témoin, une déposition. hors_sujet : rien à voir avec lui ou son époque.
+- fait : qui, quand, où, combien, quel rôle. pensee : ses idées, ses raisons. present : la question parle de la Guinée ou du monde d'aujourd'hui. jugement : seulement quand on lui demande d'évaluer ses propres actes (a-t-il eu raison, bilan, héros ou tyran) ; « quels arguments pour… aujourd'hui » est une question present. autre_orateur : un ministre, un témoin, une déposition. hors_sujet : rien à voir avec lui ou son époque.
 - Pour une question d'aujourd'hui, traduis-la vers les principes qu'il défendait (ex. entrepreneuriat → initiative, production, travail, économie nationale ; réseaux sociaux → information, propagande, éducation politique, presse).
 - Vocabulaire d'époque utile : Parti-État, P.D.G., révolution culturelle, C.E.R., P.R.L., peuple-classe, impérialisme, néo-colonialisme, cinquième colonne, investissement humain, démocratie nationale, unité africaine.
 - Si la question suit une conversation, tiens compte du contexte pour comprendre de quoi elle parle.`

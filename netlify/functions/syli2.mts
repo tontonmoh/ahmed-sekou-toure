@@ -9,6 +9,7 @@ import { PROMPT_V2 } from "../syli/prompt-v2"
 
 const MODELE = Netlify.env.get("SYLI_MODELE") || "claude-sonnet-5-5"
 const MODELE_PETIT = Netlify.env.get("SYLI_MODELE_CLES") || "claude-haiku-5-5"
+const MODELE_COMPRENDRE = Netlify.env.get("SYLI_MODELE_COMPRENDRE") || MODELE
 const MAX_PAR_JOUR = Number(Netlify.env.get("SYLI_MAX_PAR_JOUR") || "500")
 
 type P = { c: string; t: string; d: number; f: number; ti?: string; a: string; x: string; pd?: number; pf?: number; inc?: number; lac?: number; en?: number; dt?: string }
@@ -100,12 +101,15 @@ async function appel(systeme: string, messages: any[], max_tokens: number, model
 
 const COMPRENDRE = `Tu prépares la recherche dans les écrits d'Ahmed Sékou Touré (1958-1984) : discours, rapports et conférences du P.D.G., tomes de ses œuvres, discours à l'ONU.
 Réponds UNIQUEMENT par un objet JSON, sans texte autour :
-{"type":"fait|personnel|pensee|present|jugement|autre_orateur|hors_sujet","intention":"ce que la personne veut savoir, en une phrase","requetes":["4 à 5 formulations de recherche de 6 à 12 mots chacune, dans le vocabulaire de ses textes et de son époque"],"noms":["noms propres, lieux, dates, institutions utiles"]}
+{"type":"fait|personnel|pensee|present|jugement|autre_orateur|hors_sujet","lecture":"le sens que Sékou Touré donnerait à la question, en une phrase","intention":"ce que la personne veut savoir, en une phrase","requetes":["4 à 5 formulations de recherche de 6 à 12 mots chacune, dans le vocabulaire de ses textes et de son époque"],"noms":["noms propres, lieux, dates, institutions utiles"]}
 Règles :
 - personnel : sa vie privée, sa famille, son enfance, son épouse, ses goûts, ses souvenirs. fait : qui, quand, où, combien, quel rôle (une réponse courte suffit). pensee : ses idées, ses raisons ; toute question en « pourquoi », « à quoi servait », « qu'est-ce que », « comment voyais-tu » est pensee. present : la question parle de la Guinée ou du monde d'aujourd'hui. jugement : seulement quand on lui demande d'évaluer ses propres actes (a-t-il eu raison, bilan, héros ou tyran) ; « quels arguments pour… aujourd'hui » est une question present. autre_orateur : un ministre, un témoin, une déposition. hors_sujet : rien à voir avec lui ou son époque.
 - Pour une question d'aujourd'hui, traduis-la vers les principes qu'il défendait (ex. entrepreneuriat → initiative, production, travail, économie nationale ; réseaux sociaux → information, propagande, éducation politique, presse).
 - Vocabulaire d'époque utile : Parti-État, P.D.G., révolution culturelle, C.E.R., P.R.L., peuple-classe, impérialisme, néo-colonialisme, cinquième colonne, investissement humain, démocratie nationale, unité africaine.
-- Si la question suit une conversation, tiens compte du contexte pour comprendre de quoi elle parle.`
+- Si la question suit une conversation, tiens compte du contexte pour comprendre de quoi elle parle.
+- Lis les mots au-delà du sens littéral. Avant d'écrire les requêtes, demande-toi : que veut dire le mot au sens propre ? au sens figuré ? et qu'est-ce qu'un chef d'État révolutionnaire de 1958 aurait entendu par là ? Écris dans "lecture" le sens qui compte le plus pour lui. Consacre au moins deux requêtes à ce sens-là, et garde une requête pour le sens propre.
+- Exemples : « premier trophée de la Guinée indépendante » → pour lui, les conquêtes de souveraineté (proclamation de l'indépendance, admission à l'ONU, création de l'armée nationale, création du franc guinéen), puis seulement les coupes et les prix. « plus grande fierté » → la dignité, le NON du 28 septembre, l'unité nationale. « ennemi » → impérialisme, colonialisme, cinquième colonne, et aussi les ennemis intérieurs qu'il nomme : la paresse, la corruption, l'ignorance. « héritage » → ce qu'il veut transmettre à la jeunesse et au Parti.
+- Pour « premier », « plus ancien », « dernier », « combien » : prévois une requête avec les dates et les événements fondateurs (1958, 1959, 1960).`
 
 function lireJSON(t: string): any {
   const a = t.indexOf("{"), b = t.lastIndexOf("}")
@@ -167,7 +171,7 @@ export default async (req: Request, context: Context) => {
     if (!(await compte())) return json({ r: "Syli a répondu à beaucoup de questions aujourd'hui. Reviens demain, ou cherche dans la Bibliothèque en attendant.", refs: [] })
     // 1. Comprendre
     const contexte = [sujets.length ? "Sujets abordés plus tôt : " + sujets.join(" | ") : "", ...histoire.map((h: any) => "Question précédente : " + h.q)].filter(Boolean).join("\n")
-    const plan = lireJSON(await appel(COMPRENDRE, [{ role: "user", content: (contexte ? contexte + "\n\n" : "") + "QUESTION : " + q }], 400, MODELE_PETIT)) || {}
+    const plan = lireJSON(await appel(COMPRENDRE, [{ role: "user", content: (contexte ? contexte + "\n\n" : "") + "QUESTION : " + q }], 500, corps.mc === "haiku" ? MODELE_PETIT : MODELE_COMPRENDRE)) || {}
     const type = ["fait", "personnel", "pensee", "present", "jugement", "autre_orateur", "hors_sujet"].includes(plan.type) ? plan.type : "pensee"
     const requetes = [((histoire.at(-1)?.q || "") + " " + q).trim(), ...(Array.isArray(plan.requetes) ? plan.requetes.slice(0, 5).map(String) : []), Array.isArray(plan.noms) ? plan.noms.join(" ") : ""]
     // 2. Chercher
@@ -177,7 +181,7 @@ export default async (req: Request, context: Context) => {
     for (const h of histoire) msg.push({ role: "user", content: h.q }, { role: "assistant", content: h.r })
     const tete = (histoire.length ? "(Suite de la conversation : ne redis pas bienvenue.)" : "(Premier message de la conversation.)") +
       (sujets.length ? "\nSUJETS DÉJÀ ABORDÉS : " + sujets.join(" | ") : "") +
-      `\nTYPE : ${type}\nINTENTION : ${plan.intention || q}`
+      `\nTYPE : ${type}\nINTENTION : ${plan.intention || q}` + (plan.lecture ? `\nLECTURE : ${plan.lecture}` : "")
     msg.push({ role: "user", content: tete + "\n\nQUESTION : " + q + "\n\nPASSAGES :\n\n" + passages.map((p, i) => bloc(i + 1, p)).join("\n\n") })
     const autres = [q, ...histoire.map((h: any) => h.r)]
     const libres = norm(SYS)
@@ -197,10 +201,10 @@ export default async (req: Request, context: Context) => {
     const refs = passages.map(p => ({ ref: ref(p), orateur: p.a }))
     try {
       const now = new Date(); const cle = now.toISOString().slice(0, 10) + "/" + now.getTime() + "-" + Math.random().toString(36).slice(2, 8)
-      const p = getStore("syli-archive").setJSON(cle, { v: 2, t: now.toISOString(), q, r: rep, type, intention: plan.intention || "", requetes: requetes.slice(1), refs: refs.map(x => x.ref), suite: histoire.length, corrige, ms: Date.now() - t0 })
+      const p = getStore("syli-archive").setJSON(cle, { v: 2, t: now.toISOString(), q, r: rep, type, intention: plan.intention || "", lecture: plan.lecture || "", mc: corps.mc === "haiku" ? "haiku" : "sonnet", requetes: requetes.slice(1), refs: refs.map(x => x.ref), suite: histoire.length, corrige, ms: Date.now() - t0 })
       if (context && typeof (context as any).waitUntil === "function") (context as any).waitUntil(p); else await p
     } catch (e) { console.log("archive", String(e)) }
-    return json({ r: rep, refs, type, ms: Date.now() - t0 })
+    return json({ r: rep, refs, type, lecture: plan.lecture || "", ms: Date.now() - t0 })
   } catch (e) {
     console.log("syli2 erreur", String(e))
     return json({ r: "Syli est indisponible pour le moment. Réessaie dans quelques minutes.", refs: [] }, 200)

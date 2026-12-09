@@ -141,7 +141,7 @@ function verifier(rep: string, passages: P[], autresSources: string[], libres: s
   return { bloquant, style }
 }
 function entier(t: string) {
-  t = t.trim()
+  t = t.replace(/\*{1,2}([^*\n]+)\*{1,2}/g, "$1").replace(/^#+\s*/gm, "").trim()  // pas de mise en forme Markdown sur la page
   if (t && !".!?»)…".includes(t[t.length - 1])) { const i = Math.max(...[".", "!", "?", "»"].map(c => t.lastIndexOf(c))); if (i > t.length * .5) t = t.slice(0, i + 1) + "\n(Écris suite pour continuer.)" }
   return t
 }

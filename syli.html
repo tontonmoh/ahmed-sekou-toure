@@ -15,6 +15,7 @@
 .h1-ico{display:inline-grid;place-items:center;width:.9em;height:.9em;border-radius:.2em;background:var(--jaune);margin-right:.18em;vertical-align:-.05em}.h1-ico img{width:70%;height:auto}
 .tete-sy h1{font:800 clamp(56px,13vw,112px)/.86 "Archivo",sans-serif;font-stretch:62%;margin:0 0 12px}
 .tete-sy p{font-size:clamp(17px,2.4vw,20px);color:#D9E4DE;margin:0;max-width:44ch}
+.tete-sy p.devise{font:italic 400 clamp(18px,2.6vw,22px)/1.35 "Literata",Georgia,serif;color:var(--jaune);margin:0 0 14px;max-width:40ch}
 .tete-sy p.avert{font-size:14px;color:#B8C7BF;margin-top:12px;max-width:60ch}
 main{max-width:760px;margin:auto;padding:20px 16px 150px}
 .idees{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
@@ -45,8 +46,9 @@ main{max-width:760px;margin:auto;padding:20px 16px 150px}
 
 <header class="tete-sy"><div class="tete-in">
 <h1><span class="h1-ico"><img src="syli-elephant.svg" alt="" width="72" height="72"></span>Syli</h1>
+<p class="devise">« Je te parle à travers mes écrits. Le jugement est à toi. »</p>
 <p>Syli fait parler les écrits d'Ahmed Sékou Touré. Pose ta question : il te répond avec ses mots, le tome et la page.</p>
-<p class="avert">Les phrases entre guillemets sont ses mots exacts. Le reste reprend ses idées, telles qu'il les a écrites. Les questions et les réponses sont conservées sans nom ni numéro, pour comprendre ce qui intéresse les lecteurs.</p>
+<p class="avert">Les phrases entre guillemets sont ses mots exacts. Le reste reprend ses idées, telles qu'il les a écrites. Quand il parle d'aujourd'hui, il applique ses principes et le dit. Les questions et les réponses sont conservées sans nom ni numéro, pour comprendre ce qui intéresse les lecteurs.</p>
 </div></header>
 
 <main>
@@ -77,7 +79,7 @@ function exporter(){const l=["Conversation avec Syli — la voix des écrits d'A
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([l.join("\n")],{type:"text/plain;charset=utf-8"}));a.download="conversation-syli.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 async function demande(t){t=t.trim();if(!t||go.disabled)return;document.getElementById("idees").hidden=true;q.value="";bulle("moi",t);
  const w=bulle("lui attente","Syli cherche dans les textes…");go.disabled=true;
- try{const r=await fetch("/api/syli",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({q:t,h:histoire.slice(-3)})});
+ try{const r=await fetch("/api/syli2",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({q:t,h:histoire.slice(-3),sujets:histoire.slice(0,-3).map(x=>x.q)})});
   if(r.status===429){w.textContent="Trop de questions d'un coup. Attends une minute et réessaie.";return}
   const d=await r.json();w.className="bulle lui";w.textContent=d.r||d.erreur||"Pas de réponse.";sources(d.refs);
   if(d.r){histoire.push({q:t,r:d.r});journal.push({q:t,r:d.r,refs:(d.refs||[]).map(x=>x.ref)});outils(d.r,d.refs);document.getElementById("exporter").hidden=false}}

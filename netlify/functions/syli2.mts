@@ -57,8 +57,12 @@ function chercher(requetes: string[], type: string, garder = 10) {
     const poids = k === 0 ? 1.2 : 1
     bm25(r).forEach((i, rang) => score.set(i, (score.get(i) || 0) + poids / (60 + rang)))
   })
+  // mots rares de la question (noms de lieux, de camps, de personnes) : les passages qui les contiennent remontent
+  const rares = [...new Set(mots(requetes[0] || ""))].filter(m => { const l = ix.inv.get(m); return l && l.length <= 60 })
+  for (const m of rares) for (const [i] of ix.inv.get(m)!) score.set(i, (score.get(i) || 0) + .02)
   const autre = (p: P) => p.a.startsWith("autre orateur")
-  const tri = [...score.entries()].map(([i, s]) => [i, autre(ix.P[i]) && type !== "autre_orateur" ? s * .6 : s] as [number, number]).sort((a, b) => b[1] - a[1])
+  const liste = (p: P) => (p.x.match(/\d+°/g) || []).length > 8  // listes de noms : peu d'explication
+  const tri = [...score.entries()].map(([i, s]) => { const p = ix.P[i]; let v = s; if (autre(p) && type !== "autre_orateur") v *= .6; if (liste(p)) v *= .45; return [i, v] as [number, number] }).sort((a, b) => b[1] - a[1])
   const choisis: number[] = []; const parTome = new Map<string, number>()
   for (const [i] of tri) {
     const t = ix.P[i].t; if ((parTome.get(t) || 0) >= 4) continue
@@ -96,9 +100,9 @@ async function appel(systeme: string, messages: any[], max_tokens: number, model
 
 const COMPRENDRE = `Tu prépares la recherche dans les écrits d'Ahmed Sékou Touré (1958-1984) : discours, rapports et conférences du P.D.G., tomes de ses œuvres, discours à l'ONU.
 Réponds UNIQUEMENT par un objet JSON, sans texte autour :
-{"type":"fait|pensee|present|jugement|autre_orateur|hors_sujet","intention":"ce que la personne veut savoir, en une phrase","requetes":["4 à 5 formulations de recherche de 6 à 12 mots chacune, dans le vocabulaire de ses textes et de son époque"],"noms":["noms propres, lieux, dates, institutions utiles"]}
+{"type":"fait|personnel|pensee|present|jugement|autre_orateur|hors_sujet","intention":"ce que la personne veut savoir, en une phrase","requetes":["4 à 5 formulations de recherche de 6 à 12 mots chacune, dans le vocabulaire de ses textes et de son époque"],"noms":["noms propres, lieux, dates, institutions utiles"]}
 Règles :
-- fait : qui, quand, où, combien, quel rôle (une réponse courte suffit). pensee : ses idées, ses raisons ; toute question en « pourquoi », « à quoi servait », « qu'est-ce que », « comment voyais-tu » est pensee. present : la question parle de la Guinée ou du monde d'aujourd'hui. jugement : seulement quand on lui demande d'évaluer ses propres actes (a-t-il eu raison, bilan, héros ou tyran) ; « quels arguments pour… aujourd'hui » est une question present. autre_orateur : un ministre, un témoin, une déposition. hors_sujet : rien à voir avec lui ou son époque.
+- personnel : sa vie privée, sa famille, son enfance, son épouse, ses goûts, ses souvenirs. fait : qui, quand, où, combien, quel rôle (une réponse courte suffit). pensee : ses idées, ses raisons ; toute question en « pourquoi », « à quoi servait », « qu'est-ce que », « comment voyais-tu » est pensee. present : la question parle de la Guinée ou du monde d'aujourd'hui. jugement : seulement quand on lui demande d'évaluer ses propres actes (a-t-il eu raison, bilan, héros ou tyran) ; « quels arguments pour… aujourd'hui » est une question present. autre_orateur : un ministre, un témoin, une déposition. hors_sujet : rien à voir avec lui ou son époque.
 - Pour une question d'aujourd'hui, traduis-la vers les principes qu'il défendait (ex. entrepreneuriat → initiative, production, travail, économie nationale ; réseaux sociaux → information, propagande, éducation politique, presse).
 - Vocabulaire d'époque utile : Parti-État, P.D.G., révolution culturelle, C.E.R., P.R.L., peuple-classe, impérialisme, néo-colonialisme, cinquième colonne, investissement humain, démocratie nationale, unité africaine.
 - Si la question suit une conversation, tiens compte du contexte pour comprendre de quoi elle parle.`
@@ -123,14 +127,14 @@ function verifier(rep: string, passages: P[], autresSources: string[], libres: s
       // une citation d'un autre orateur introduite au « je »
       if (passages[k].a.startsWith("autre orateur")) {
         const avant = rep.slice(0, m.index!); const debut = Math.max(avant.lastIndexOf("."), avant.lastIndexOf("\n"), avant.lastIndexOf("!"), avant.lastIndexOf("?"))
-        if (/\b(je|j'|j’|mon|mes|ma)\b/i.test(avant.slice(debut + 1))) bloquant.push(`la citation « ${seg.trim().slice(0, 60)}… » est de ${passages[k].a.replace("autre orateur ", "")} : nomme-le, ne la mets pas au « je »`)
+        if (/\b(je|j'|j’|mon|mes|ma)\b|\bnous (?:avons|l['’]avons)\b/i.test(avant.slice(debut + 1))) bloquant.push(`la citation « ${seg.trim().slice(0, 60)}… » est de ${passages[k].a.replace("autre orateur ", "")} : nomme-le, ne la mets pas au « je »`)
       }
     }
   }
   const pages = new Set<number>(); for (const p of passages) for (let n = p.d; n <= p.f; n++) pages.add(n)
   const connues = new Set([...libres.matchAll(/p\. ?(\d+)/g)].map(m => +m[1]))
   for (const m of rep.matchAll(/\bp\. ?(\d+)/g)) if (!pages.has(+m[1]) && !connues.has(+m[1])) bloquant.push("page non fournie : p. " + m[1])
-  const tics = (rep.match(/\bj['’]ai (?:écrit|dit|déclaré|affirmé)\b|\bje l['’]ai (?:écrit|dit|déclaré)\b|\bje (?:déclare|dis)\b/gi) || []).length
+  const tics = (rep.match(/\bj['’]ai (?:écrit|dit|déclaré|affirmé)\b|\bje l['’]ai (?:écrit|dit|déclaré)\b|\bje (?:déclare|dis)\b|\bnous l['’]avons (?:écrit|dit|déclaré)\b/gi) || []).length
   if (tics > 1) style.push(`trop de « j'ai écrit / j'ai dit » (${tics}) : expose tes idées directement, une formule au plus`)
   if (type !== "hors_sujet" && /^(?:Bienvenue[^\n]*\n+)?\s*(?:Mes (?:écrits|textes) ne (?:parlent|disent|donnent|traitent))/i.test(rep)) style.push("ne commence pas par dire ce que tes écrits ne disent pas : réponds d'abord, va au principe")
   if (/le jugement est à toi/i.test(rep)) style.push("retire la phrase « Le jugement est à toi » : termine sur ton idée")
@@ -164,7 +168,7 @@ export default async (req: Request, context: Context) => {
     // 1. Comprendre
     const contexte = [sujets.length ? "Sujets abordés plus tôt : " + sujets.join(" | ") : "", ...histoire.map((h: any) => "Question précédente : " + h.q)].filter(Boolean).join("\n")
     const plan = lireJSON(await appel(COMPRENDRE, [{ role: "user", content: (contexte ? contexte + "\n\n" : "") + "QUESTION : " + q }], 400, MODELE_PETIT)) || {}
-    const type = ["fait", "pensee", "present", "jugement", "autre_orateur", "hors_sujet"].includes(plan.type) ? plan.type : "pensee"
+    const type = ["fait", "personnel", "pensee", "present", "jugement", "autre_orateur", "hors_sujet"].includes(plan.type) ? plan.type : "pensee"
     const requetes = [((histoire.at(-1)?.q || "") + " " + q).trim(), ...(Array.isArray(plan.requetes) ? plan.requetes.slice(0, 5).map(String) : []), Array.isArray(plan.noms) ? plan.noms.join(" ") : ""]
     // 2. Chercher
     const passages = type === "hors_sujet" ? chercher(requetes, type, 4) : chercher(requetes, type)
@@ -177,7 +181,7 @@ export default async (req: Request, context: Context) => {
     msg.push({ role: "user", content: tete + "\n\nQUESTION : " + q + "\n\nPASSAGES :\n\n" + passages.map((p, i) => bloc(i + 1, p)).join("\n\n") })
     const autres = [q, ...histoire.map((h: any) => h.r)]
     const libres = norm(SYS)
-    let rep = entier(await appel(SYS, msg, type === "fait" ? 600 : 1300, MODELE))
+    let rep = entier(await appel(SYS, msg, type === "fait" || type === "personnel" ? 600 : 1300, MODELE))
     // 4. Vérifier, un seul correctif ciblé
     let v = verifier(rep, passages, autres, libres, type)
     let corrige = false

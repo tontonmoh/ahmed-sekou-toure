@@ -229,7 +229,7 @@ function versSyli(){const vs=$("vers-syli");if(!vs)return;const q=E.q.trim();con
 function rendu(){const[R,mots]=resultats();ecritHash();versSyli();
   const actif=E.q||E.tome||E.qui||E.forme!==""||E.theme!==""||E.sel||E.tri;
   $("livres").hidden=!!actif;["compte","liste"].forEach(k=>$(k).hidden=!actif);
-  $("nb").textContent=(E.tome!==""?nomLivre(+E.tome)+" : ":"")+R.length+(R.length>1?" textes":" texte")+(E.sel?" dans ta sélection":E.tome!==""&&!E.q&&!E.qui&&E.forme===""&&E.theme===""?"":" trouvés");
+  $("nb").textContent=(E.tome!==""?nomLivre(+E.tome)+" : ":"")+R.length+(R.length>1?" textes":" texte")+(E.sel?" dans ta sélection":E.tome!==""&&!E.q&&!E.qui&&E.forme===""&&E.theme===""?"":(R.length>1?" trouvés":" trouvé"));
   $("toutes").hidden=!R.length||R.length>200;$("raz").hidden=!actif;
   const ul=$("liste");ul.textContent="";
   if(!R.length){const v=el("li","vide");v.append(E.sel?"Ta sélection est vide. Ouvre un texte et choisis « Garder dans ma sélection ».":"Aucun texte ne correspond. Essaie un mot plus court, un autre sujet, ou efface les filtres.");ul.append(v)}

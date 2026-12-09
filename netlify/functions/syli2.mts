@@ -142,6 +142,10 @@ function verifier(rep: string, passages: P[], autresSources: string[], libres: s
   if (tics > 1) style.push(`trop de « j'ai écrit / j'ai dit » (${tics}) : expose tes idées directement, une formule au plus`)
   if (type !== "hors_sujet" && /^(?:Bienvenue[^\n]*\n+)?\s*(?:Mes (?:écrits|textes) ne (?:parlent|disent|donnent|traitent))/i.test(rep)) style.push("ne commence pas par dire ce que tes écrits ne disent pas : réponds d'abord, va au principe")
   if (/le jugement est à toi/i.test(rep)) style.push("retire la phrase « Le jugement est à toi » : termine sur ton idée")
+  const horsCit = rep.replace(/«[^»]*»|“[^”]*”|"[^"]*"/g, " ").replace(/\bmes (?:écrits|textes)\b/gi, " ").replace(/^Bienvenue[^\n]*/i, " ").replace(/Si tu (?:veux|le souhaites)[^.?!]*[.?!]/gi, " ")
+  if (type !== "personnel" && type !== "fait" && /\b(?:je|j['’]|moi|selon moi|mon|ma|mes)\b/i.test(horsCit)) style.push("hors citations, remplace « je », « moi », « mon », « ma », « mes » par « nous », « notre », « nos » : le sujet est public")
+  const nbMots = rep.replace(/^Bienvenue[^\n]*/i, "").split(/\s+/).filter(Boolean).length
+  if ((type === "fait" && nbMots > 110) || nbMots > 210) style.push(`réponse trop longue (${nbMots} mots) : garde ${type === "fait" ? "80" : "170"} mots au plus, en gardant les meilleures citations`)
   return { bloquant, style }
 }
 function entier(t: string) {

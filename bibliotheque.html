@@ -25,7 +25,7 @@ body{margin:0;background:var(--papier);color:var(--encre);font:400 16px/1.55 "Ar
 @media (prefers-color-scheme:dark){.hero-photo{mix-blend-mode:normal;filter:grayscale(1) brightness(.75) contrast(1.1);opacity:.55}}
 .hero h1{font-family:"Archivo",sans-serif;font-stretch:62%;font-weight:800;font-size:clamp(64px,17vw,164px);line-height:.84;letter-spacing:-.01em;margin:0 0 22px;text-transform:none}
 .sous{font-size:clamp(17px,2.4vw,20px);line-height:1.45;max-width:38ch;margin:0 0 22px;color:#D9E4DE}
-.vers-syli{margin:12px 0 18px;color:#D9E4DE;font-size:15px}.vers-syli a{color:var(--jaune);font-weight:700}
+.vers-syli{margin:12px 0 18px;color:#D9E4DE;font-size:15px}.vers-syli a{color:var(--jaune);font-weight:700}.vers-syli.fort{font-size:17px;color:#fff;background:rgba(242,194,48,.12);border:1px solid var(--jaune);border-radius:14px;padding:12px 16px;max-width:890px}
 .accroche{display:block;font-weight:700;font-stretch:80%;font-size:clamp(24px,3.6vw,32px);line-height:1.1;color:#F4F6F3;margin-bottom:8px}
 .recherche{display:flex;gap:0;background:#F4F6F3;border-radius:999px;padding:5px;max-width:640px}
 .recherche input{flex:1;min-width:0;border:0;background:transparent;font:500 17px/1.2 "Archivo",sans-serif;padding:12px 16px;color:#18241F;outline:none}
@@ -119,7 +119,7 @@ footer{color:var(--doux);font-size:14px;margin-top:48px;padding-top:16px;border-
 <input type="search" id="q" placeholder="École, monnaie, peuple…" autocomplete="off">
 <button class="btn plein" type="submit" style="border-radius:999px;padding:10px 18px;background:var(--jaune);color:#18241F;border-color:var(--jaune);font-weight:700">Chercher</button>
 </form>
-<p class="vers-syli">Une question précise ? <a href="syli.html">Demande à Syli</a>, il répond avec le tome et la page.</p>
+<p class="vers-syli" id="vers-syli">Une question précise ? <a href="syli.html">Demande à Syli</a>, il répond avec le tome et la page.</p>
 <div class="themes" id="themes" role="group" aria-label="Choisir un sujet"></div>
 <div class="voix"><div class="part" id="part" role="img" aria-label="Répartition des textes selon celui qui parle"></div><div class="legende" id="legende"></div></div>
 </div>
@@ -222,7 +222,11 @@ async function lire(x){const i=D.textes.indexOf(x);$("texte").textContent="";$("
   $("ltitre").textContent=nomLivre(x[0]);$("lecteur").classList.add("ouvert");document.body.style.overflow="hidden";
   try{LI={i,fin:i,qui:""};let t=await charge(i);blocTexte(i,t);let mots=t.split(/\s+/).length,k;while(mots<150&&(k=suivant(LI.fin))>=0){t=await charge(k);blocTexte(k,t);LI.fin=k;mots+=t.split(/\s+/).length}$("suite").hidden=suivant(LI.fin)<0;$("corps").scrollTop=0;$("fermer").focus()}
   catch(e){$("texte").append(el("p",null,"Le texte n'a pas pu être chargé. Vérifie ta connexion et réessaie."))}}
-function rendu(){const[R,mots]=resultats();ecritHash();
+function versSyli(){const vs=$("vers-syli");if(!vs)return;const q=E.q.trim();const question=q&&(/\?/.test(q)||/^(qui|quel|quelle|quels|quelles|quand|comment|pourquoi|où|ou|combien|est-ce|qu['’]|que |as-tu|avez|peux|peut|a-t-il|faut-il|dis|parle|explique)/i.test(q)||q.split(/\s+/).length>=5);
+  vs.textContent="";const a=el("a");a.href=q?"syli.html?q="+encodeURIComponent(q):"syli.html";vs.classList.toggle("fort",!!question);
+  if(question){vs.append("Ceci ressemble à une question. ");a.textContent="Pose-la à Syli";vs.append(a,", il te répond avec ses mots, le tome et la page.")}
+  else{vs.append("Une question précise ? ");a.textContent="Demande à Syli";vs.append(a,", il répond avec le tome et la page.")}}
+function rendu(){const[R,mots]=resultats();ecritHash();versSyli();
   const actif=E.q||E.tome||E.qui||E.forme!==""||E.theme!==""||E.sel||E.tri;
   $("livres").hidden=!!actif;["compte","liste"].forEach(k=>$(k).hidden=!actif);
   $("nb").textContent=(E.tome!==""?nomLivre(+E.tome)+" : ":"")+R.length+(R.length>1?" textes":" texte")+(E.sel?" dans ta sélection":E.tome!==""&&!E.q&&!E.qui&&E.forme===""&&E.theme===""?"":" trouvés");

@@ -140,7 +140,7 @@ function verifier(rep: string, passages: P[], autresSources: string[], libres: s
   for (const m of rep.matchAll(/\bp\. ?(\d+)/g)) if (!pages.has(+m[1]) && !connues.has(+m[1])) bloquant.push("page non fournie : p. " + m[1])
   const tics = (rep.match(/\bj['’]ai (?:écrit|dit|déclaré|affirmé)\b|\bje l['’]ai (?:écrit|dit|déclaré)\b|\bje (?:déclare|dis)\b|\bnous l['’]avons (?:écrit|dit|déclaré)\b/gi) || []).length
   if (tics > 1) style.push(`trop de « j'ai écrit / j'ai dit » (${tics}) : expose tes idées directement, une formule au plus`)
-  if (type !== "hors_sujet" && /^(?:Bienvenue[^\n]*\n+)?\s*(?:Mes (?:écrits|textes) ne (?:parlent|disent|donnent|traitent))/i.test(rep)) style.push("ne commence pas par dire ce que tes écrits ne disent pas : réponds d'abord, va au principe")
+  if (/\b(?:mes|nos|ces|les) (?:écrits|textes|tomes|pages)\b[^.?!]{0,40}\bne (?:\w+ )?(?:parlent|disent|donnent|précisent|datent|citent|traitent|nomment|mentionnent|indiquent|répondent)\b|\b(?:le|ce) (?:texte|passage|tome)\b[^.?!]{0,30}\bne (?:\w+ )?(?:dit|donne|précise|date|cite|nomme|mentionne|indique)\b|\bje n['’]ai pas (?:trouvé|la donnée)|\bje ne (?:trouve|sais) pas\b/i.test(rep)) style.push("retire toute phrase sur ce que tes écrits ne disent pas : garde seulement ce que tu sais")
   if (/le jugement est à toi/i.test(rep)) style.push("retire la phrase « Le jugement est à toi » : termine sur ton idée")
   const horsCit = rep.replace(/«[^»]*»|“[^”]*”|"[^"]*"/g, " ").replace(/\bmes (?:écrits|textes)\b/gi, " ").replace(/^Bienvenue[^\n]*/i, " ").replace(/Si tu (?:veux|le souhaites)[^.?!]*[.?!]/gi, " ")
   if (type !== "personnel" && type !== "fait" && /\b(?:je|j['’]|moi|selon moi|mon|ma|mes)\b/i.test(horsCit)) style.push("hors citations, remplace « je », « moi », « mon », « ma », « mes » par « nous », « notre », « nos » : le sujet est public")
@@ -194,7 +194,7 @@ export default async (req: Request, context: Context) => {
     let v = verifier(rep, passages, autres, libres, type)
     let corrige = false
     const tard = Date.now() - t0 > 12000
-    if (tard && !v.bloquant.length) v.style = []  // trop tard pour une réécriture de style : on garde la réponse
+    if (tard && !v.bloquant.length) v.style = v.style.filter(x => x.startsWith("retire toute phrase"))  // trop tard pour une réécriture de style : on garde la réponse
     if (v.bloquant.length || v.style.length) {
       corrige = true
       msg.push({ role: "assistant", content: rep }, { role: "user", content: "Contrôle automatique : " + [...v.bloquant, ...v.style].join(" | ") + ".\nRéécris ta réponse en corrigeant seulement ces points. Entre guillemets, uniquement des mots exactement présents dans les passages, avec des pages fournies ; sinon reformule sans guillemets." })

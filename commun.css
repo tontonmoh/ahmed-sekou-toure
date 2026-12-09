@@ -23,3 +23,12 @@ body{margin:0;background:var(--papier);color:var(--encre);font:400 16px/1.55 "Ar
 .menu a.it[href*="syli"]{color:var(--jaune);display:flex;align-items:center;gap:6px}
 .menu a.it[href*="syli"]::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M20%2014C10%2014%204%2022%204%2031c0%209%206%2015%2014%2015%202%200%204-.5%205-1.5L24%2020c-1-4-2-6-4-6zM44%2014c10%200%2016%208%2016%2017%200%209-6%2015-14%2015-2%200-4-.5-5-1.5L40%2020c1-4%202-6%204-6z%22%20opacity%3D%22.6%22/%3E%3Cpath%20d%3D%22M32%2010c-9%200-14%207-14%2015%200%206%203%2011%208%2013v12c0%205%203%208%207%208%203%200%205-2%205-4.5%200-1.6-1.2-2.5-2.5-2.5-1%200-1.5.6-1.5%201.4%200%20.6-.4%201-1%201-.8%200-1.5-1-1.5-3V38c5-2%208-7%208-13%200-8-5-15-14-15z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M20%2014C10%2014%204%2022%204%2031c0%209%206%2015%2014%2015%202%200%204-.5%205-1.5L24%2020c-1-4-2-6-4-6zM44%2014c10%200%2016%208%2016%2017%200%209-6%2015-14%2015-2%200-4-.5-5-1.5L40%2020c1-4%202-6%204-6z%22%20opacity%3D%22.6%22/%3E%3Cpath%20d%3D%22M32%2010c-9%200-14%207-14%2015%200%206%203%2011%208%2013v12c0%205%203%208%207%208%203%200%205-2%205-4.5%200-1.6-1.2-2.5-2.5-2.5-1%200-1.5.6-1.5%201.4%200%20.6-.4%201-1%201-.8%200-1.5-1-1.5-3V38c5-2%208-7%208-13%200-8-5-15-14-15z%22/%3E%3C/svg%3E") center/contain no-repeat}
 .menu a.it[href*="syli"][aria-current=page]{color:var(--jaune);border-bottom-color:var(--jaune)}
+
+/* Bouton de langue + bandeau Google Traduction masqué */
+.menu .langue{margin:12px 0 12px 6px;padding:6px 10px;border:1px solid rgba(244,246,243,.45);border-radius:999px;background:transparent;color:#F4F6F3;font:700 13px/1 "Archivo",sans-serif;letter-spacing:.04em;cursor:pointer}
+.menu .langue:hover{border-color:var(--jaune);color:var(--jaune)}
+@media (max-width:640px){.menu .langue{margin:11px 0 11px 2px;padding:5px 7px;font-size:12px}.menu a.it{padding:17px 3px 14px;font-size:13.5px;font-stretch:76%}.menu a.it[href*="syli"]{gap:4px}.menu a.it[href*="syli"]::before{width:14px;height:14px}}
+iframe.skiptranslate,.goog-te-banner-frame,#goog-gt-tt,.goog-te-balloon-frame{display:none!important}
+body{top:0!important}
+.goog-text-highlight{background:none!important;box-shadow:none!important}
+@media (max-width:380px){.menu ul{padding:0 4px}.menu a.it{padding-left:2px;padding-right:2px}}

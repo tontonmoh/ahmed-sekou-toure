@@ -7,7 +7,7 @@
 <meta name="description" content="Table des textes d'Ahmed Sékou Touré : pour chaque texte, le livre, les pages et qui parle. Par thème, par livre, par orateur. Un travail de L'Atelier Solidaire, Conakry.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="commun.css?v=2026-12-07b">
+<link rel="stylesheet" href="commun.css?v=2026-12-09a">
 <style>
 :root{--nuit:#0F3D2E;--nuit2:#0B2F23;--papier:#F4F6F3;--carte:#FFFFFF;--encre:#18241F;--doux:#5C6B64;--trait:#D7DED9;--jaune:#F2C230;--surl:#FBE7A1;
 --st:#0F7A4B;--autre:#9A5B00;--ns:#5E6662;--doc:#2B5C8A;--rayon:14px}
@@ -266,5 +266,6 @@ fetch("textes.json?v="+VERSION).then(r=>r.json()).then(d=>{if(!d.themes)throw 0;
 }).catch(()=>{$("nb").textContent="La table n'a pas pu être chargée. Recharge la page."});
 fetch("onu/liste.json?v="+VERSION).then(r=>r.json()).then(L=>L.forEach(([n,u])=>{const li=el("li","t"),a=el("a",null,n.replace("ONU - ","").replace("A_","A/").replace("_","/"));a.href=u;a.style.cssText="display:block;padding:11px 0";li.append(a);$("onu").append(li)})).catch(()=>{});
 </script>
+<script src="langue.js?v=2026-12-09" defer></script>
 </body>
 </html>

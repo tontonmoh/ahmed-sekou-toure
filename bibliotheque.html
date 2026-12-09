@@ -193,8 +193,15 @@ function ecritHash(){const p=new URLSearchParams();for(const k of["q","tome","qu
 function litHash(){const p=new URLSearchParams(location.hash.slice(1));for(const k of["q","tome","qui","forme","tri","theme","o"])E[k]=p.get(k)||"";E.sel=p.get("sel")==="1"}
 function versChamps(){$("q").value=E.q;$("tome").value=E.tome;$("qui").value=E.qui;$("forme").value=E.forme;$("tri").value=E.tri;$("selbtn").setAttribute("aria-pressed",E.sel);
   document.querySelectorAll("#themes .theme").forEach(b=>b.setAttribute("aria-pressed",b.dataset.i===E.theme))}
-function resultats(){const mots=sa(E.q).split(/\s+/).filter(Boolean);
-  let R=D.textes.filter(x=>(E.tome===""||x[0]==E.tome)&&(!E.qui||x[4]===E.qui)&&(E.forme===""||x[8]==E.forme)&&(E.theme===""||x[7].includes(+E.theme))&&(!E.sel||SEL.has(x.k))&&mots.every(m=>x.r.includes(m)));
+const STOP=new Set("a ai aie au aux avec avoir ce ceci cela celle celles celui ces cet cette ceux chaque comme comment dans de des du elle elles en encore est et etait etaient etant ete etre eu fait faire il ils je la le les leur leurs lui ma mais me meme mes moi mon ne ni nos notre nous on ou par pas peu plus pour qu que quel quelle quelles quels qui sa sans se ses si son sont sur ta te tes toi ton tous tout toute toutes tres tu un une vos votre vous y ont sera seront aussi alors donc car ainsi entre apres avant depuis lors leurs dont deja bien autre autres cela celle doit doivent peut peuvent fut furent avait avaient sommes etes etc toujours jamais tant non oui ici quand pourquoi combien parce selon sous vers chez contre parmi meme memes lequel laquelle lesquels cest qua quil quils nest dun dune lon".split(" "));
+function jetons(q){return sa(q).replace(/[^a-z0-9]+/g," ").split(/\s+/).filter(w=>w.length>1&&!STOP.has(w))}
+const aMot=(x,m)=>x.r.includes(m)||(x.m&&x.m.has(m.slice(0,7)));
+function resultats(){const mots=jetons(E.q);E.proche=false;
+  const B=D.textes.filter(x=>(E.tome===""||x[0]==E.tome)&&(!E.qui||x[4]===E.qui)&&(E.forme===""||x[8]==E.forme)&&(E.theme===""||x[7].includes(+E.theme))&&(!E.sel||SEL.has(x.k)));
+  let R=B.filter(x=>mots.every(m=>aMot(x,m)));
+  if(!R.length&&mots.length>1){const N=D.textes.length,w=mots.map(m=>Math.log(N/(1+D.textes.filter(x=>aMot(x,m)).length)));
+    R=B.map(x=>{let sc=0;mots.forEach((m,i)=>{if(x.r.includes(m))sc+=1.3*w[i]*w[i];else if(x.m&&x.m.has(m.slice(0,7)))sc+=w[i]*w[i]});return[sc,x]}).filter(a=>a[0]>0).sort((a,b)=>b[0]-a[0]).map(a=>a[1]);
+    E.proche=R.length>0}
   if(E.tri==="titre")R=[...R].sort((a,b)=>a[1].localeCompare(b[1],"fr"));
   if(E.tri==="annee")R=R.filter(x=>x[9]).sort((a,b)=>a[9]-b[9]);
   return [R,mots]}
@@ -229,7 +236,7 @@ function versSyli(){const vs=$("vers-syli");if(!vs)return;const q=E.q.trim();con
 function rendu(){const[R,mots]=resultats();ecritHash();versSyli();
   const actif=E.q||E.tome||E.qui||E.forme!==""||E.theme!==""||E.sel||E.tri;
   $("livres").hidden=!!actif;["compte","liste"].forEach(k=>$(k).hidden=!actif);
-  $("nb").textContent=(E.tome!==""?nomLivre(+E.tome)+" : ":"")+R.length+(R.length>1?" textes":" texte")+(E.sel?" dans ta sélection":E.tome!==""&&!E.q&&!E.qui&&E.forme===""&&E.theme===""?"":(R.length>1?" trouvés":" trouvé"));
+  $("nb").textContent=(E.tome!==""?nomLivre(+E.tome)+" : ":"")+R.length+(R.length>1?" textes":" texte")+(E.sel?" dans ta sélection":E.tome!==""&&!E.q&&!E.qui&&E.forme===""&&E.theme===""?"":(R.length>1?" trouvés":" trouvé"))+(E.proche?", les plus proches de ta recherche":"");
   $("toutes").hidden=!R.length||R.length>200;$("raz").hidden=!actif;
   const ul=$("liste");ul.textContent="";
   if(!R.length){const v=el("li","vide");v.append(E.sel?"Ta sélection est vide. Ouvre un texte et choisis « Garder dans ma sélection ».":"Aucun texte ne correspond. Essaie un mot plus court, un autre sujet, ou efface les filtres.");ul.append(v)}
@@ -242,6 +249,7 @@ function rendu(){const[R,mots]=resultats();ecritHash();versSyli();
 function change(k,v){E[k]=v;E.o="";vu=60;versChamps();rendu()}
 fetch("textes.json?v="+VERSION).then(r=>r.json()).then(d=>{if(!d.themes)throw 0;D=d;
   d.textes.forEach(x=>{x.k=cle(x);x.r=sa(x[1]+" "+d.tomes[x[0]]+" "+x[5]+" "+x[6]+" "+G[x[4]])});
+  fetch("mots.json?v="+VERSION).then(r=>r.json()).then(m=>{d.textes.forEach((x,i)=>{if(m[i])x.m=new Set(m[i].split(" "))});if(E.q)rendu()}).catch(()=>{});
   const n={st:0,autre:0,ns:0,doc:0};d.textes.forEach(x=>n[x[4]]++);const T=d.textes.length;
   $("sous").textContent=T.toLocaleString("fr-FR")+" textes dans "+d.tomes.length+" livres, à chercher et à lire en entier.";
   for(const k in n){const i=el("i");i.style.cssText="width:"+(100*n[k]/T)+"%;background:"+COUL[k];$("part").append(i);const l=el("span");const c=el("i");c.style.background=COUL[k];l.append(c,G[k]+" : "+n[k]);$("legende").append(l)}

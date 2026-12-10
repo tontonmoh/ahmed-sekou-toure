@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Journal de Syli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<link rel="icon" href="syli-elephant.svg" type="image/svg+xml">
+<link rel="stylesheet" href="commun.css?v=2026-12-09a">
+<style>
+body{background:var(--papier)}
+.tete{background:var(--nuit);color:#F4F6F3}
+.tete-in{max-width:820px;margin:auto;padding:28px 16px 22px}
+.tete h1{font:800 clamp(44px,10vw,80px)/.9 "Archivo",sans-serif;font-stretch:62%;margin:0 0 10px}
+.tete p{margin:0;color:#D9E4DE;max-width:56ch}
+main{max-width:820px;margin:auto;padding:20px 16px 80px}
+.barre{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.barre input{font:500 16px "Archivo",sans-serif;padding:10px 14px;border-radius:999px;border:1px solid var(--trait);background:var(--carte);color:var(--encre)}
+.barre button{font:700 15px "Archivo",sans-serif;padding:10px 18px;border-radius:999px;border:1px solid var(--jaune);background:var(--jaune);color:#18241F;cursor:pointer}
+.barre .sec{background:var(--carte);border-color:var(--trait);color:var(--encre)}
+#etat{color:var(--doux);margin:0 0 16px}
+.chiffres{display:flex;flex-wrap:wrap;gap:22px;margin:0 0 20px}
+.chiffres div{font:400 14px "Archivo",sans-serif;color:var(--doux)}
+.chiffres b{display:block;font:800 30px/1 "Archivo",sans-serif;font-stretch:70%;color:var(--encre)}
+.e{background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.meta{font:500 13px "Archivo",sans-serif;color:var(--doux);display:flex;flex-wrap:wrap;gap:10px;margin-bottom:6px}
+.meta .lent{color:#A0522D}.meta .test{color:#7a6a00}
+.q{font:700 17px/1.35 "Archivo",sans-serif;margin:0 0 6px}
+.lect{font-size:13px;color:var(--doux);font-style:italic;margin:0 0 6px}
+details summary{cursor:pointer;font:600 14px "Archivo",sans-serif;color:var(--doux)}
+.r{white-space:pre-wrap;font:400 16px/1.6 "Literata",Georgia,serif;margin:10px 0 6px}
+.refs{font-size:13px;color:var(--doux)}
+</style>
+</head>
+<body>
+<header class="tete"><div class="tete-in">
+<h1>Journal de Syli</h1>
+<p>Les questions posées à Syli et ses réponses, jour par jour. Page privée, sans nom ni numéro.</p>
+</div></header>
+<main>
+<form class="barre" id="f">
+<input id="code" type="password" placeholder="Code d'accès" autocomplete="current-password" required>
+<input id="jour" type="date">
+<button type="submit">Afficher</button>
+<button type="button" class="sec" id="veille">Jour précédent</button>
+</form>
+<p id="etat">Entre ton code pour afficher les questions.</p>
+<div class="chiffres" id="chiffres" hidden></div>
+<div id="liste"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+$("jour").value=new Date().toISOString().slice(0,10);
+try{const c=localStorage.getItem("syli-journal-code");if(c)$("code").value=c}catch(e){}
+const TYPES={fait:"fait",personnel:"personnel",pensee:"pensée",present:"présent",jugement:"jugement",autre_orateur:"autre orateur",hors_sujet:"hors sujet"};
+async function charge(){
+  const code=$("code").value.trim(),jour=$("jour").value;
+  $("etat").textContent="Chargement…";$("liste").textContent="";$("chiffres").hidden=true;
+  let d;try{const r=await fetch("/api/syli-journal?jour="+jour,{headers:{"x-code":code}});d=await r.json();if(!r.ok){$("etat").textContent=d.erreur||"Erreur.";return}}
+  catch(e){$("etat").textContent="Le journal n'a pas pu être chargé. Réessaie.";return}
+  try{localStorage.setItem("syli-journal-code",code)}catch(e){}
+  const vrais=d.items.filter(x=>!x.test);
+  $("etat").textContent=d.total?"":"Aucune question ce jour-là.";
+  if(d.total){
+    const ms=vrais.map(x=>x.ms).filter(Boolean);const moy=ms.length?Math.round(ms.reduce((a,b)=>a+b,0)/ms.length/1000):0;
+    const ch=$("chiffres");ch.textContent="";ch.hidden=false;
+    [[vrais.length,"questions"],[vrais.filter(x=>x.suite).length,"questions de suite"],[moy+" s","temps moyen"],[vrais.filter(x=>x.corrige).length,"réponses corrigées"]].forEach(([n,l])=>{const b=el("div");b.append(el("b",null,String(n)),l);ch.append(b)});
+  }
+  d.items.slice().reverse().forEach(x=>{
+    const c=el("article","e"),m=el("div","meta");
+    m.append(el("span",null,(x.t||"").slice(11,16)),el("span",null,TYPES[x.type]||x.type||"v1"));
+    if(x.suite)m.append(el("span",null,"suite d'une conversation"));
+    if(x.ms)m.append(el("span",x.ms>25000?"lent":null,Math.round(x.ms/1000)+" s"));
+    if(x.corrige)m.append(el("span",null,"corrigée"));
+    if(x.test)m.append(el("span","test","test"));
+    c.append(m,el("p","q",x.q));
+    if(x.lecture)c.append(el("p","lect","Lecture : "+x.lecture));
+    const det=el("details");det.append(el("summary",null,"Voir la réponse"),el("div","r",x.r));
+    if(x.refs&&x.refs.length)det.append(el("div","refs","Sources : "+x.refs.join(" · ")));
+    c.append(det);$("liste").append(c);
+  });
+}
+$("f").onsubmit=e=>{e.preventDefault();charge()};
+$("veille").onclick=()=>{const d=new Date($("jour").value+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-1);$("jour").value=d.toISOString().slice(0,10);if($("code").value)charge()};
+</script>
+</body>
+</html>

@@ -109,7 +109,8 @@ Règles :
 - Si la question suit une conversation, tiens compte du contexte pour comprendre de quoi elle parle.
 - Lis les mots au-delà du sens littéral. Avant d'écrire les requêtes, demande-toi : que veut dire le mot au sens propre ? au sens figuré ? et qu'est-ce qu'un chef d'État révolutionnaire de 1958 aurait entendu par là ? Écris dans "lecture" le sens qui compte le plus pour lui. Consacre au moins deux requêtes à ce sens-là, et garde une requête pour le sens propre.
 - Exemples : « premier trophée de la Guinée indépendante » → pour lui, les conquêtes de souveraineté (proclamation de l'indépendance, admission à l'ONU, création de l'armée nationale, création du franc guinéen), puis seulement les coupes et les prix. « plus grande fierté » → la dignité, le NON du 28 septembre, l'unité nationale. « ennemi » → impérialisme, colonialisme, cinquième colonne, et aussi les ennemis intérieurs qu'il nomme : la paresse, la corruption, l'ignorance. « héritage » → ce qu'il veut transmettre à la jeunesse et au Parti.
-- Pour « premier », « plus ancien », « dernier », « combien » : prévois une requête avec les dates et les événements fondateurs (1958, 1959, 1960).`
+- Pour « premier », « plus ancien », « dernier », « combien » : prévois une requête avec les dates et les événements fondateurs (1958, 1959, 1960).
+- Dictature, tueries, répression, morts, prisonniers, camp Boiro : en plus des agressions extérieures, consacre au moins deux requêtes à la répression intérieure (complot, arrestation, détenus politiques, tribunal révolutionnaire, condamnation à mort, exécution, traîtres, camp Boiro).`
 
 function lireJSON(t: string): any {
   const a = t.indexOf("{"), b = t.lastIndexOf("}")
@@ -145,7 +146,8 @@ function verifier(rep: string, passages: P[], autresSources: string[], libres: s
   const horsCit = rep.replace(/«[^»]*»|“[^”]*”|"[^"]*"/g, " ").replace(/\bmes (?:écrits|textes)\b/gi, " ").replace(/^Bienvenue[^\n]*/i, " ").replace(/Si tu (?:veux|le souhaites)[^.?!]*[.?!]/gi, " ")
   if (type !== "personnel" && type !== "fait" && /\b(?:je|j['’]|moi|selon moi|mon|ma|mes)\b/i.test(horsCit)) style.push("hors citations, remplace « je », « moi », « mon », « ma », « mes » par « nous », « notre », « nos » : le sujet est public")
   const nbMots = rep.replace(/^Bienvenue[^\n]*/i, "").split(/\s+/).filter(Boolean).length
-  if ((type === "fait" && nbMots > 110) || nbMots > 210) style.push(`réponse trop longue (${nbMots} mots) : garde ${type === "fait" ? "80" : "170"} mots au plus, en gardant les meilleures citations`)
+  const sensible = /dictat|tuer|répress|repress|boiro|prison|exécut|execut|morts?\b/i.test(rep)
+  if ((type === "fait" && nbMots > 110) || (nbMots > 210 && !(sensible && nbMots <= 320))) style.push(`réponse trop longue (${nbMots} mots) : garde ${type === "fait" ? "80" : "170"} mots au plus, en gardant les meilleures citations`)
   return { bloquant, style }
 }
 function entier(t: string) {
